@@ -18,10 +18,13 @@ kbd{background:#fff;color:#000;border-radius:4px;padding:1px 7px;font-family:inh
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000d;color:#fff;z-index:8;cursor:pointer;gap:10px;text-align:center}
 #start b{font-size:22px}
 body.hidecur,body.hidecur *{cursor:none}
+#exit{position:fixed;left:12px;top:12px;z-index:3;color:#fff;background:#0009;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:14px;transition:opacity .4s}
+body.hidecur #exit{opacity:0}
 </style>
 </head>
 <body>
 <div id="stage"></div>
+<a id="exit" href="slide.html" title="Thoát trình chiếu (Q)">✕ Thoát</a>
 <div id="bar"></div>
 <div id="hud"></div>
 <div id="start"><b>Bấm vào đây hoặc nhấn F để trình chiếu toàn màn hình</b><span>Nhấn ? để xem phím tắt</span></div>
@@ -31,7 +34,7 @@ body.hidecur,body.hidecur *{cursor:none}
 Gõ số rồi <kbd>Enter</kbd>: tới trang đó (ví dụ <kbd>1</kbd><kbd>2</kbd><kbd>Enter</kbd> = trang dự phòng đầu tiên)<br>
 <b>Phóng to:</b> nhấp đúp vào chỗ cần xem (hoặc <kbd>Z</kbd>); lăn chuột để phóng thêm/bớt; kéo chuột để di chuyển;<br>
 <kbd>Esc</kbd> hoặc nhấp đúp lần nữa để thu về &nbsp;·&nbsp; Điện thoại: vuốt trái/phải để chuyển trang<br>
-<kbd>?</kbd>: đóng/mở bảng này
+<kbd>Q</kbd>: thoát về trang Slide &nbsp; <kbd>?</kbd>: đóng/mở bảng này
 </div></div>
 <script>
 const N=15, pad=k=>String(k).padStart(2,'0');
@@ -44,7 +47,7 @@ const cur=()=>imgs[i-1];
 function apply(){cur().style.transform=z===1?'':'translate('+tx+'px,'+ty+'px) scale('+z+')';}
 function resetZoom(){z=1;tx=0;ty=0;imgs.forEach(m=>m.style.transform='');}
 function show(msg){hud.textContent=msg;hud.style.opacity=1;clearTimeout(hudT);hudT=setTimeout(()=>hud.style.opacity=0,1200);}
-function go(k){k=Math.min(N,Math.max(1,k));resetZoom();imgs.forEach((m,j)=>m.classList.toggle('on',j===k-1));i=k;bar.style.width=(100*i/N)+'%';history.replaceState(null,'','#'+i);show(i+' / '+N);}
+function go(k){k=Math.min(N,Math.max(1,k));resetZoom();imgs.forEach((m,j)=>m.classList.toggle('on',j===k-1));i=k;bar.style.width=(100*i/N)+'%';history.replaceState(null,'','#'+i);document.getElementById('exit').href='slide.html#'+i;show(i+' / '+N);}
 function zoomAt(cx,cy,f,smooth){
   const im=cur(); im.classList.toggle('zoom',!!smooth);
   const r=im.getBoundingClientRect(); const L0=r.left-tx, T0=r.top-ty;
@@ -66,6 +69,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='f'||k==='F')full();
   else if(k==='z'||k==='Z'){z>1?(cur().classList.add('zoom'),resetZoom()):zoomAt(innerWidth/2,innerHeight/2,2,true);}
   else if(k==='Escape'){cur().classList.add('zoom');resetZoom();help.style.display='none';}
+  else if(k==='q'||k==='Q')location.href='slide.html#'+i;
   else if(k==='?')help.style.display=help.style.display==='flex'?'none':'flex';
 });
 stage.addEventListener('dblclick',e=>{if(z>1){cur().classList.add('zoom');resetZoom();}else zoomAt(e.clientX,e.clientY,2.5,true);});

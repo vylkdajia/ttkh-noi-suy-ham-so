@@ -12,7 +12,7 @@ Chủ đề: mục 5.5 *Function Interpolation* trong sách M. H. Holmes, *Intro
 | Trần Minh Phú | 202526876 |
 | Nguyễn Trần Nam Trung | 202516925 |
 
-**Trang web:** https://vylkdajia.github.io/ttkh-noi-suy-ham-so/ (xem slide trực tiếp, tải báo cáo)
+**Trang web:** https://vylkdajia.github.io/ttkh-noi-suy-ham-so/ (báo cáo HTML, slide, trình chiếu, thí nghiệm, mã nguồn, vấn đáp; không cần tải file)
 
 ## Nội dung
 
@@ -22,7 +22,7 @@ Chủ đề: mục 5.5 *Function Interpolation* trong sách M. H. Holmes, *Intro
   - `loi.py`: nút Chebyshev, Lagrange trực tiếp, **thuật toán barycentric** (nhóm tự cài)
   - `khi_quyen.py`: mô hình khí quyển chuẩn Hoa Kỳ 1976 (U.S. Standard Atmosphere, NOAA-S/T 76-1562), đối chiếu với bảng gốc
   - `thi_nghiem.py`: các thí nghiệm T0–T10, sinh hình vào `code/hinh/` và bảng số liệu vào `code/bang/`
-- `docs/`: trang web GitHub Pages (slide dạng ảnh, tóm tắt, hình kết quả)
+- `docs/`: trang web GitHub Pages; `tools/`: công cụ sinh trang web
 - `van-dap/cau-hoi-van-dap.md`: bộ câu hỏi ôn vấn đáp của nhóm
 
 ## Chạy lại thí nghiệm

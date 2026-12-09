@@ -64,7 +64,7 @@ def bac_hoi_tu(ns, errs):
     h = 1.0 / (np.asarray(ns) - 1)
     return np.polyfit(np.log(h), np.log(errs), 1)[0]
 
-# ---------- T0: kiểm tra phần lõi của anh với thư viện ----------
+# ---------- T0: kiểm tra phần lõi của nhóm với thư viện ----------
 def t0_kiem_tra_loi():
     a, b, n = -1.0, 1.0, 7
     x = chebyshev_points(a, b, n)
