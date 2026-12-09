@@ -1,0 +1,48 @@
+# Nội suy hàm số: sai số, tốc độ hội tụ và ứng dụng
+
+Bài tập lớn học phần **Tính toán khoa học (IT4110)**, Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.
+Chủ đề: mục 5.5 *Function Interpolation* trong sách M. H. Holmes, *Introduction to Scientific Computing and Data Analysis* (Springer, 2016).
+
+**Giảng viên hướng dẫn:** TS. Tạ Duy Hoàng · **Nhóm 17**
+
+| Họ và tên | MSSV |
+|---|---|
+| Đỗ Quang Vinh | 202516941 |
+| Nguyễn Thanh Tùng | 202516937 |
+| Trần Minh Phú | 202526876 |
+| Nguyễn Trần Nam Trung | 202516925 |
+
+## Nội dung
+
+- [`bao-cao/main.pdf`](bao-cao/main.pdf): báo cáo (LaTeX: `bao-cao/main.tex`)
+- [`slide/slide.pdf`](slide/slide.pdf): slide thuyết trình Beamer (LaTeX: `slide/slide.tex`)
+- `code/`: mã nguồn thí nghiệm
+  - `loi.py`: nút Chebyshev, Lagrange trực tiếp, **thuật toán barycentric** (nhóm tự cài)
+  - `khi_quyen.py`: mô hình khí quyển chuẩn Hoa Kỳ 1976 (U.S. Standard Atmosphere, NOAA-S/T 76-1562), đối chiếu với bảng gốc
+  - `thi_nghiem.py`: các thí nghiệm T0–T10, sinh hình vào `code/hinh/` và bảng số liệu vào `code/bang/`
+- `van-dap/cau-hoi-van-dap.md`: bộ câu hỏi ôn vấn đáp của nhóm
+
+## Chạy lại thí nghiệm
+
+```bash
+cd code
+pip install -r requirements.txt
+python thi_nghiem.py
+```
+
+Môi trường đã dùng: Python 3.13, NumPy 2.5, SciPy 1.18, Matplotlib 3.11, máy ảo Intel Xeon 2,10 GHz (4 lõi ảo), RAM 15 GiB. Thời gian chạy (T8) phụ thuộc máy.
+
+## Biên dịch LaTeX
+
+Cần XeLaTeX (TeX Live) và font Latin Modern:
+
+```bash
+cd bao-cao && xelatex main.tex && xelatex main.tex
+cd ../slide && xelatex slide.tex && xelatex slide.tex
+```
+
+## Kết quả chính
+
+- Bậc hội tụ đo được khớp lý thuyết: tuyến tính 1,97 (lý thuyết 2), spline tự nhiên 2,03 (2), spline kẹp 4,03 (4); nút Chebyshev hội tụ theo hàm mũ.
+- Barycentric giảm chi phí tính đa thức nội suy từ O(n²) xuống O(n) mỗi điểm (đo: nhanh hơn ~50 lần ở n = 100).
+- Dữ liệu khí quyển chuẩn có chỗ gãy tại mép các tầng: nội suy spline riêng từng tầng giảm sai số ~5000 lần so với spline trên cả dải.

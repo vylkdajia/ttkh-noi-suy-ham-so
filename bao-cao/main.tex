@@ -1,0 +1,428 @@
+% Báo cáo bài tập lớn IT4110 – Nhóm 17 – Nội suy hàm số (Holmes, mục 5.5)
+% Biên dịch:  xelatex main.tex  (chạy 2 lần để có mục lục)
+\documentclass[12pt,a4paper]{article}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{graphicx,booktabs,array,enumitem,multirow,float}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\graphicspath{{../code/hinh/}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\proofname}{Chứng minh}
+\captionsetup{font=small,labelsep=period}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.15}
+\emergencystretch=3em
+
+\theoremstyle{definition}
+\newtheorem{dn}{Định nghĩa}[section]
+\newtheorem{dl}[dn]{Định lý}
+\newtheorem{hq}[dn]{Hệ quả}
+\newtheorem{vd}[dn]{Ví dụ}
+
+\newtcolorbox{ytuong}{colback=blue!4,colframe=blue!50!black,title=Ý chính,fonttitle=\bfseries,breakable}
+\newtcolorbox[auto counter]{thuattoan}[1]{colback=gray!5,colframe=black!60,fonttitle=\bfseries,
+  title=Thuật toán~\thetcbcounter: #1,breakable}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\Oh}{\mathcal{O}}
+
+\begin{document}
+%==================== BÌA ====================
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[2pt]
+{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[1.2cm]
+\includegraphics[width=2.6cm]{logo-hust.png}\\[1.2cm]
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN}\\[4pt]
+{\large Học phần: Tính toán khoa học (IT4110)}\\[1.2cm]
+{\LARGE\bfseries NỘI SUY HÀM SỐ:\\[4pt] SAI SỐ, TỐC ĐỘ HỘI TỤ\\[4pt] VÀ ỨNG DỤNG}\\[8pt]
+{\large Mục 5.5 \emph{Function Interpolation}, sách của M.\,H.~Holmes}\\[1.6cm]
+\begin{tabular}{rl}
+\textbf{Giảng viên hướng dẫn:} & TS. Tạ Duy Hoàng\\
+\textbf{Nhóm:} & 17\\
+\end{tabular}\\[0.8cm]
+\begin{tabular}{clc}
+\toprule
+STT & Họ và tên & MSSV\\
+\midrule
+1 & Đỗ Quang Vinh & 202516941\\
+2 & Nguyễn Thanh Tùng & 202516937\\
+3 & Trần Minh Phú & 202526876\\
+4 & Nguyễn Trần Nam Trung & 202516925\\
+\bottomrule
+\end{tabular}
+\vfill
+{\large Hà Nội, tháng 12 năm 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%==================== I ====================
+\section{Đặt vấn đề}
+
+\subsection{Bài toán}
+Cho hàm $f$ trên đoạn $[a,b]$ và các \textbf{nút} (node) $a\le x_1<x_2<\dots<x_{n+1}\le b$, ta chỉ biết các giá trị $y_i=f(x_i)$. Có thể vì $f$ chỉ có ở dạng bảng số liệu, hoặc vì mỗi lần tính $f$ rất tốn kém. \textbf{Bài toán nội suy} (interpolation) là dựng một hàm $g$ dễ tính, đi qua đúng các điểm đã cho:
+\[
+g(x_i)=y_i,\qquad i=1,\dots,n+1,
+\]
+rồi dùng $g(x)$ thay cho $f(x)$ tại các điểm $x$ nằm giữa các nút. Khi các nút cách đều, ký hiệu $h=(b-a)/n$ là khoảng cách giữa hai nút.
+
+Tại các nút, $g$ đúng tuyệt đối, nên câu hỏi chỉ nằm ở \emph{khoảng giữa các nút}. Mục 5.5 của sách Holmes~\cite{holmes} xoay quanh ba câu hỏi:
+\begin{enumerate}[leftmargin=*]
+\item Sai số $|f(x)-g(x)|$ lớn cỡ nào, và phụ thuộc vào những gì?
+\item Khi tăng số nút ($h\to0$), sai số có tiến về 0 không? Nếu có thì nhanh cỡ nào: tỉ lệ với $h^2$, $h^4$ hay nhanh hơn nữa?
+\item Với cùng một số nút, chọn \emph{phương pháp} nào và đặt nút \emph{ở đâu} để sai số nhỏ nhất?
+\end{enumerate}
+Sai số được đo bằng hai đại lượng: sai số lớn nhất $\norm{f-g}=\max_{a\le x\le b}|f(x)-g(x)|$, và sai số tích phân $E=\int_a^b|f(x)-g(x)|\,dx$ (công thức (5.38) trong sách).
+
+\subsection{Lịch sử}
+Nội suy là một trong những bài toán lâu đời nhất của toán học tính toán~\cite{meijering}. Các bảng thiên văn của Babylon thời Seleucid (ba thế kỷ cuối trước Công nguyên) đã dùng nội suy để lấp chỗ trống giữa các số liệu quan sát; Hipparchus (thế kỷ II TCN) và Ptolemy (\emph{Almagest}, khoảng năm 140) dùng nội suy tuyến tính trong bảng lượng giác. Newton đặt nền móng cho nội suy đa thức với các công thức sai phân trong \emph{Principia} (1687) và \emph{Methodus Differentialis} (1711). Công thức mà ngày nay gọi là ``công thức Lagrange'' thực ra được Waring công bố năm 1779, và Lagrange công bố lại 16 năm sau đó~\cite{meijering}.
+
+Cuối thế kỷ XIX, Chebyshev nghiên cứu bài toán xấp xỉ đều tốt nhất và các đa thức mang tên ông; nghiệm của chúng về sau trở thành cách chọn nút tối ưu cho nội suy. Năm 1901, Runge chỉ ra rằng với nút cách đều, đa thức nội suy của hàm $1/(1+25x^2)$ \emph{không} hội tụ khi tăng số nút~\cite{runge}: thêm dữ liệu chưa chắc đã tốt hơn. Năm 1946, Schoenberg đưa ra khái niệm \emph{spline} toán học~\cite{schoenberg}, lấy tên từ cây thước dẻo mà thợ vẽ dùng để kẻ đường cong trơn. Từ đó spline trở thành công cụ chuẩn trong đồ hoạ máy tính và xử lý ảnh. Gần đây, dạng barycentric của công thức Lagrange~\cite{berrut} được xem là cách tính đa thức nội suy nhanh và ổn định nhất.
+
+\subsection{Ứng dụng}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Bảng tra (lookup table)}: một hàm tốn kém được tính trước tại các nút rồi lưu lại; khi cần giá trị ở điểm bất kỳ thì nội suy. Ví dụ điển hình là \emph{bảng khí quyển chuẩn}~\cite{ussa}: mật độ, áp suất, nhiệt độ không khí theo độ cao, dùng trong tính toán hàng không. Đây chính là dữ liệu thật mà nhóm dùng ở Phần~\ref{sec:thucnghiem}.
+\item \textbf{Đồ hoạ, thiết kế (CAD), phông chữ}: đường cong trơn đi qua các điểm điều khiển là spline.
+\item \textbf{Xử lý ảnh}: phóng to, xoay, nắn ảnh cần giá trị điểm ảnh ở toạ độ không nguyên, tính bằng nội suy (tuyến tính, bậc ba, B-spline)~\cite{meijering}.
+\item \textbf{Tài chính}: dựng đường cong lãi suất từ vài kỳ hạn có giá thị trường~\cite{hagan}.
+\item \textbf{Bên trong các thuật toán số khác}: tích phân số, giải phương trình vi phân và các thư viện như Chebfun đều xấp xỉ hàm bằng đa thức nội suy tại nút Chebyshev~\cite{atap}.
+\end{itemize}
+
+\subsection{Phạm vi của báo cáo}
+Bài giảng Chương 3 của học phần~\cite{soict} đã trình bày nội suy Lagrange, nội suy tuyến tính, spline bậc ba với các điều kiện biên và cách giải hệ ba đường chéo. Báo cáo này \textbf{chỉ nhắc lại ngắn} các phần đó (mục~\ref{sec:nhaclai}) và đi sâu vào phần \textbf{chưa học}:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Phân tích sai số}: vì sao sai số có dạng như vậy (Định lý 5.2 và chứng minh), vì sao có hiện tượng Runge, vì sao spline tự nhiên kém ở hai đầu.
+\item \textbf{Nút Chebyshev}: đa thức Chebyshev, tính chất cực tiểu, vì sao các nút này tối ưu.
+\item \textbf{Thuật toán barycentric}: cách tính đa thức nội suy với chi phí $\Oh(n)$ mỗi điểm.
+\item \textbf{Kiểm chứng bằng thực nghiệm}: đo bậc hội tụ, thời gian chạy, và áp dụng cho dữ liệu khí quyển chuẩn.
+\end{enumerate}
+
+%==================== II ====================
+\section{Cơ sở lý thuyết và thuật toán}
+
+\subsection{Nhắc lại các kiến thức đã học}\label{sec:nhaclai}
+\textbf{Đa thức nội suy tồn tại và duy nhất.} Với $n+1$ nút phân biệt có đúng một đa thức $p_n$ bậc $\le n$ đi qua các điểm. Dạng Lagrange:
+\begin{equation}\label{eq:lagrange}
+p_n(x)=\sum_{i=1}^{n+1}y_i\,\ell_i(x),\qquad \ell_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}.
+\end{equation}
+Duy nhất vì nếu hai đa thức bậc $\le n$ cùng đi qua $n+1$ điểm thì hiệu của chúng có $n+1$ nghiệm, nên phải bằng 0. Hệ quả quan trọng: dạng Lagrange, dạng Newton, giải hệ Vandermonde hay dạng barycentric (mục~\ref{sec:bary}) đều cho \emph{cùng một đa thức}; chúng chỉ khác nhau về chi phí và độ ổn định số.
+
+\textbf{Nội suy tuyến tính từng khúc}: nối các điểm liền nhau bằng đoạn thẳng.
+
+\textbf{Spline bậc ba} $s(x)$: trên mỗi đoạn $[x_i,x_{i+1}]$ là một đa thức bậc 3; $s$, $s'$, $s''$ liên tục trên $[a,b]$. Có $4n$ hệ số nhưng chỉ có $4n-2$ điều kiện nên cần thêm 2 \textbf{điều kiện biên}: \emph{tự nhiên} (natural) $s''(a)=s''(b)=0$, hoặc \emph{kẹp} (clamped) $s'(a)=f'(a)$, $s'(b)=f'(b)$. Các hệ số tìm được bằng cách giải một hệ ba đường chéo, chi phí $\Oh(n)$ với thuật toán Thomas~\cite{soict}.
+
+\subsection{Định lý sai số của đa thức nội suy}
+Ký hiệu $f\in C^k[a,b]$ nghĩa là $f$ có đạo hàm liên tục đến cấp $k$; $\norm{g}=\max_{[a,b]}|g|$; và \textbf{đa thức nút}
+\[
+q_{n+1}(x)=(x-x_1)(x-x_2)\cdots(x-x_{n+1}).
+\]
+
+\begin{dl}[Holmes, Định lý 5.2]\label{dl:52}
+Nếu $f\in C^{n+1}[a,b]$ thì với mỗi $x\in[a,b]$ có $\eta\in(a,b)$ sao cho
+\begin{equation}\label{eq:saiso}
+f(x)-p_n(x)=\frac{f^{(n+1)}(\eta)}{(n+1)!}\,q_{n+1}(x).
+\end{equation}
+\end{dl}
+\begin{proof}
+Nếu $x$ là nút thì hai vế bằng 0. Xét $x$ không phải nút, khi đó $q_{n+1}(x)\ne0$. Đặt $c=\dfrac{f(x)-p_n(x)}{q_{n+1}(x)}$ và hàm phụ
+\[
+F(z)=f(z)-p_n(z)-c\,q_{n+1}(z).
+\]
+$F$ bằng 0 tại $n+1$ nút (vì $f(x_i)=p_n(x_i)$, $q_{n+1}(x_i)=0$) và tại $z=x$ (do cách chọn $c$): tổng cộng $n+2$ nghiệm phân biệt. Áp dụng định lý Rolle liên tiếp: giữa hai nghiệm của $F$ có một nghiệm của $F'$, nên $F'$ có $n+1$ nghiệm, $F''$ có $n$ nghiệm, \dots, $F^{(n+1)}$ có ít nhất một nghiệm $\eta$. Vì $p_n$ có bậc $\le n$ nên $p_n^{(n+1)}\equiv0$; vì $q_{n+1}$ là đa thức bậc $n+1$ có hệ số cao nhất bằng 1 nên $q_{n+1}^{(n+1)}\equiv(n+1)!$. Do đó $0=F^{(n+1)}(\eta)=f^{(n+1)}(\eta)-c\,(n+1)!$, tức $c=f^{(n+1)}(\eta)/(n+1)!$.
+\end{proof}
+
+\begin{hq}[Holmes, Định lý 5.3]
+$\displaystyle|f(x)-p_n(x)|\le\frac{\norm{f^{(n+1)}}}{(n+1)!}\,\norm{q_{n+1}}$.
+\end{hq}
+
+\begin{ytuong}
+Sai số là tích của \textbf{hai thừa số độc lập}: $\frac{f^{(n+1)}(\eta)}{(n+1)!}$ chỉ phụ thuộc \emph{hàm} $f$, ta không điều khiển được; $q_{n+1}(x)$ chỉ phụ thuộc \emph{vị trí các nút}, ta \textbf{chọn được}. Mọi kết quả còn lại của mục 5.5 đều là cách làm nhỏ một trong hai thừa số này: hoặc chia nhỏ đoạn để dùng đa thức bậc thấp (nội suy từng khúc), hoặc chọn nút để $\norm{q_{n+1}}$ nhỏ nhất (nút Chebyshev).
+\end{ytuong}
+
+\subsection{Hiện tượng Runge}\label{sec:runge}
+Với hàm Runge $f(x)=1/(1+25x^2)$ trên $[-1,1]$ và nút cách đều, sai số lớn nhất \emph{tăng} khi tăng số nút: 0,44 với 5 nút, 3,66 với 13 nút, 59,8 với 21 nút. Công thức~\eqref{eq:saiso} giải thích bằng cả hai thừa số:
+\begin{itemize}[leftmargin=*]
+\item \textbf{$|q_{n+1}(x)|$ là tích khoảng cách từ $x$ tới mọi nút.} Đứng gần đầu đoạn thì các nút ở đầu kia rất xa, nên $|q_{n+1}|$ ở gần biên lớn hơn ở giữa đoạn rất nhiều: với 13 nút cách đều, lớn nhất ở sát biên gấp khoảng 300 lần lớn nhất ở khúc giữa.
+\item \textbf{Đạo hàm cấp cao của hàm Runge tăng như $k!\,5^k$}: từ khai triển $f(x)=\sum_m(-25)^mx^{2m}$ ta có $|f^{(2m)}(0)|=(2m)!\,5^{2m}$. Do đó với $k$ chẵn, $\norm{f^{(k)}}/k!\ge5^{k}$: thừa số thứ nhất tăng theo cấp số nhân, nhanh hơn tốc độ $\norm{q_{n+1}}$ giảm khi nút cách đều.
+\end{itemize}
+Hàm trơn (có đạo hàm mọi cấp) là chưa đủ để đa thức nội suy hội tụ; điều quan trọng là đạo hàm cấp cao lớn đến mức nào. So sánh: với $\cos(2\pi x)$ thì $\norm{f^{(k)}}=(2\pi)^k$, bị $k!$ ở mẫu số áp đảo nên vẫn hội tụ.
+
+\subsection{Sai số của nội suy từng khúc}
+\begin{dl}[Holmes, Định lý 5.4]\label{dl:54}
+Nếu $f\in C^2[a,b]$ thì nội suy tuyến tính từng khúc thoả $\norm{f-g}\le\dfrac{h^2}{8}\norm{f''}$.
+\end{dl}
+\begin{proof}
+Trên mỗi đoạn $[x_i,x_{i+1}]$, $g$ là đa thức nội suy bậc 1 qua 2 nút, nên theo Hệ quả 5.3 với $n=1$: $|f-g|\le\frac12\norm{f''}\max|q_2|$. Parabol $q_2(x)=(x-x_i)(x-x_i-h)$ đạt cực trị tại trung điểm, $|q_2|=h^2/4$. Nhân lại được $h^2/8$.
+\end{proof}
+Điểm mấu chốt: tăng số nút \emph{không} làm tăng bậc đa thức trên mỗi khúc, nên đạo hàm trong chặn luôn là $f''$, không phình to như ở hiện tượng Runge. Sai số luôn hội tụ, với \textbf{bậc 2}: giảm $h$ đi 2 lần thì sai số giảm 4 lần.
+
+\begin{dl}[Holmes, Định lý 5.5, spline kẹp]
+Nếu $f\in C^4[a,b]$ thì $\norm{f-s}\le\dfrac{5}{384}h^4\norm{f^{(4)}}$, và còn có $\norm{f'-s'}\le\frac1{24}h^3\norm{f^{(4)}}$, $\norm{f''-s''}\le\frac13h^2\norm{f^{(4)}}$~\cite{hall}.
+\end{dl}
+
+\begin{dl}[Holmes, Định lý 5.6, spline tự nhiên]
+Nếu $f\in C^4[a,b]$ thì sai số của spline tự nhiên là $\Oh(h^2)$ trên toàn đoạn, nhưng là $\Oh(h^4)$ ở phần bên trong, cách xa hai đầu mút.
+\end{dl}
+Lý do: điều kiện $s''=0$ ở hai đầu nói chung là \emph{sai} (ví dụ $f=\cos 2\pi x$ có $f''(0)=-4\pi^2\ne0$). Sai lệch này chỉ ảnh hưởng tới vài khúc sát biên, nhưng sai số \emph{lớn nhất} lại nằm đúng ở đó, nên bậc hội tụ đo trên cả đoạn tụt từ 4 xuống 2. Thí nghiệm T7 (Hình~\ref{fig:t6t7}) cho thấy trực tiếp điều này.
+
+\subsection{Nút Chebyshev}\label{sec:cheb}
+Hướng thứ hai: vẫn dùng một đa thức bậc $n$, nhưng chọn nút để $\norm{q_{n+1}}$ nhỏ nhất. Xét trước đoạn $[-1,1]$.
+
+\begin{dn}
+Đa thức Chebyshev: $T_0(x)=1$, $T_1(x)=x$, $T_{k+1}(x)=2x\,T_k(x)-T_{k-1}(x)$.
+\end{dn}
+Ví dụ $T_2=2x^2-1$, $T_3=4x^3-3x$. Theo công thức truy hồi, $T_k$ có bậc $k$ và hệ số cao nhất $2^{k-1}$.
+
+\begin{dl}[Holmes, Định lý 5.10]
+Với $x\in[-1,1]$: $T_k(x)=\cos(k\arccos x)$.
+\end{dl}
+\begin{proof}
+Đặt $x=\cos\theta$. Công thức cộng cho $\cos((k+1)\theta)+\cos((k-1)\theta)=2\cos\theta\cos(k\theta)$, tức $C_k=\cos(k\theta)$ thoả \emph{cùng công thức truy hồi} với $T_k$, và $C_0=1$, $C_1=x$. Vậy $C_k=T_k$.
+\end{proof}
+Từ dạng cos suy ra: $|T_k|\le1$ trên $[-1,1]$; $T_k$ đạt $\pm1$ luân phiên dấu tại $k+1$ điểm $\cos(j\pi/k)$; các nghiệm là $z_i=\cos\frac{(2i-1)\pi}{2k}$, $i=1,\dots,k$.
+
+\begin{dl}[Holmes, Định lý 5.9, tính chất cực tiểu]\label{dl:minimax}
+Mọi đa thức bậc $k\ge1$ có hệ số cao nhất bằng 1 đều thoả $\max_{[-1,1]}|P|\ge2^{1-k}$, và $P=2^{1-k}T_k$ đạt đúng giá trị này.
+\end{dl}
+\begin{proof}
+Giả sử có $P$ với $\max|P|<2^{1-k}$. Đặt $D=2^{1-k}T_k-P$; hai đa thức cùng hệ số cao nhất nên $\deg D\le k-1$. Tại $k+1$ điểm $y_j=\cos(j\pi/k)$ ta có $D(y_j)=2^{1-k}(-1)^j-P(y_j)$ cùng dấu với $(-1)^j$, nên $D$ đổi dấu $k$ lần và có ít nhất $k$ nghiệm. Đa thức bậc $\le k-1$ có $k$ nghiệm thì $D\equiv0$, mâu thuẫn.
+\end{proof}
+
+Vì $q_{n+1}$ có hệ số cao nhất bằng 1, mọi cách đặt nút đều cho $\norm{q_{n+1}}\ge2^{-n}$, và dấu bằng xảy ra khi $q_{n+1}=2^{-n}T_{n+1}$, tức khi các nút là nghiệm của $T_{n+1}$. Đổi biến tuyến tính sang $[a,b]$:
+
+\begin{dl}[Holmes, Định lý 5.7 và 5.8]
+Các nút làm $\norm{q_{n+1}}$ nhỏ nhất trên $[a,b]$ là
+\begin{equation}\label{eq:nutcheb}
+x_i=\frac{a+b}{2}+\frac{b-a}{2}\cos\frac{(2i-1)\pi}{2(n+1)},\qquad i=1,\dots,n+1,
+\end{equation}
+và với các nút này
+\[
+\norm{f-p_n}\le\frac{2}{(n+1)!}\left(\frac{b-a}{4}\right)^{n+1}\norm{f^{(n+1)}}.
+\]
+\end{dl}
+\textbf{Ý nghĩa hình học}: chia nửa đường tròn trên $[a,b]$ thành các góc bằng nhau rồi chiếu xuống trục hoành; các nút dày ở hai đầu, đúng chỗ $|q_{n+1}|$ của nút cách đều bị phình to. Có $(n+1)!$ ở mẫu số nên với hàm trơn mà đạo hàm cấp cao không tăng quá nhanh, sai số giảm \textbf{theo hàm mũ}, nhanh hơn mọi $h^p$.
+
+\subsection{Thuật toán barycentric}\label{sec:bary}
+Tính trực tiếp công thức~\eqref{eq:lagrange} tại một điểm $x$ cần $n+1$ đa thức $\ell_i$, mỗi cái là tích $n$ thừa số: chi phí $\Oh(n^2)$ \emph{cho mỗi điểm}. Với bảng tra phải tính hàng triệu điểm thì quá chậm. Dạng barycentric~\cite{berrut} giảm chi phí này xuống $\Oh(n)$.
+
+\textbf{Suy ra công thức.} Đặt \emph{trọng số} $w_i=1/\prod_{j\ne i}(x_i-x_j)$, chỉ phụ thuộc các nút. Khi đó $\ell_i(x)=q_{n+1}(x)\,\dfrac{w_i}{x-x_i}$, nên
+\[
+p_n(x)=q_{n+1}(x)\sum_i\frac{w_i\,y_i}{x-x_i}.
+\]
+Áp dụng đúng công thức này cho hàm hằng $f\equiv1$ (được nội suy chính xác) ta có $1=q_{n+1}(x)\sum_i\frac{w_i}{x-x_i}$. Chia hai đẳng thức cho nhau, $q_{n+1}$ triệt tiêu:
+\begin{equation}\label{eq:bary}
+p_n(x)=\frac{\displaystyle\sum_{i=1}^{n+1}\frac{w_i}{x-x_i}\,y_i}{\displaystyle\sum_{i=1}^{n+1}\frac{w_i}{x-x_i}}.
+\end{equation}
+Nhân mọi $w_i$ với cùng một hằng số thì~\eqref{eq:bary} không đổi. Nhờ đó, với nút Chebyshev~\eqref{eq:nutcheb} có công thức đóng~\cite{berrut}: $w_i=(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$, không cần tính tích nào.
+
+\begin{thuattoan}{Nội suy barycentric}
+\textbf{Vào:} nút $x_1,\dots,x_{n+1}$; giá trị $y_1,\dots,y_{n+1}$; các điểm cần tính $t_1,\dots,t_m$.\\
+\textbf{Bước 1 (làm một lần).} Với mỗi $i$: $w_i\leftarrow1/\prod_{j\ne i}(x_i-x_j)$. Chi phí $\Oh(n^2)$. \emph{Với nút Chebyshev:} $w_i\leftarrow(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$, chi phí $\Oh(n)$.\\
+\textbf{Bước 2 (cho mỗi điểm $t$).} Nếu $t=x_k$ với một $k$ nào đó thì trả về $y_k$. Ngược lại tính $c_i=w_i/(t-x_i)$, rồi trả về $\sum c_iy_i\big/\sum c_i$. Chi phí $\Oh(n)$.\\
+\textbf{Tổng chi phí:} $\Oh(n^2+mn)$, hoặc $\Oh(mn)$ với nút Chebyshev; so với $\Oh(mn^2)$ khi tính trực tiếp~\eqref{eq:lagrange}.
+\end{thuattoan}
+
+Hai lưu ý khi cài đặt (tệp \texttt{loi.py}): khi $n$ lớn, tích trong $w_i$ có thể tràn số hoặc về 0, nên nhóm tính tổng các logarit rồi mới lấy mũ và chia chung cho giá trị lớn nhất; và phải xử lý riêng trường hợp $t$ trùng một nút để tránh chia cho 0.
+
+\subsection{Đo bậc hội tụ bằng thực nghiệm}
+Nếu sai số $e(h)\approx C\,h^p$ thì $\log e\approx\log C+p\log h$: trên đồ thị log–log, sai số là một \textbf{đường thẳng có độ dốc $p$}. Nhóm đo $e$ với nhiều giá trị $h$ rồi lấy $p$ là hệ số góc của đường thẳng bình phương tối thiểu đi qua các điểm $(\log h,\log e)$. Nếu sai số giảm theo hàm mũ thì đồ thị log–log cong xuống, không thẳng.
+
+\subsection{Tổng kết lý thuyết}
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{3.0cm}p{4.3cm}p{1.4cm}p{1.9cm}p{1.9cm}}
+\toprule
+Phương pháp & Chặn sai số & Bậc & Dựng & Tính 1 điểm\\
+\midrule
+Tuyến tính từng khúc & $\frac18h^2\norm{f''}$ & 2 & $\Oh(1)$ & $\Oh(\log n)$\\
+Spline tự nhiên & $\Oh(h^2)$; bên trong $\Oh(h^4)$ & 2 & $\Oh(n)$ & $\Oh(\log n)$\\
+Spline kẹp & $\frac5{384}h^4\norm{f^{(4)}}$ & 4 & $\Oh(n)$ & $\Oh(\log n)$\\
+Đa thức, nút cách đều & có thể phân kỳ (Runge) & — & \multicolumn{2}{l}{như dòng dưới}\\
+Đa thức, nút Chebyshev & $\frac{2}{(n+1)!}\big(\frac{b-a}4\big)^{n+1}\norm{f^{(n+1)}}$ & hàm mũ & $\Oh(n)$ (bary.) & $\Oh(n)$\\
+\bottomrule
+\end{tabular}
+\caption{Sai số và độ phức tạp. ``Tính 1 điểm'' với nội suy từng khúc là $\Oh(\log n)$ vì phải tìm khúc chứa điểm bằng tìm kiếm nhị phân.}\label{tab:tongket}
+\end{table}
+
+%==================== III ====================
+\section{Thực nghiệm và phân tích}\label{sec:thucnghiem}
+
+\subsection{Môi trường}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Phần cứng}: máy ảo trên đám mây, CPU Intel Xeon @ 2,10 GHz (4 lõi ảo), RAM 15 GiB. Thời gian chạy ở mục~\ref{sec:t8} đo trên máy này, nên chỉ có ý nghĩa so sánh tương đối giữa các phương pháp.
+\item \textbf{Phần mềm}: Ubuntu 24.04.5, Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1~\cite{scipy}, Matplotlib 3.11.2.
+\item \textbf{Mã nguồn}: \texttt{loi.py} (nút Chebyshev, Lagrange trực tiếp, barycentric do nhóm tự cài), \texttt{khi\_quyen.py} (mô hình khí quyển chuẩn), \texttt{thi\_nghiem.py} (các thí nghiệm T0–T10). Spline dùng \texttt{scipy.interpolate.CubicSpline}. Toàn bộ mã nguồn, báo cáo và slide ở \url{https://github.com/vylkdajia/ttkh-noi-suy-ham-so}.
+\item \textbf{Kiểm tra cài đặt (T0)}: barycentric và Lagrange trực tiếp của nhóm lệch so với \texttt{scipy.interpolate.BarycentricInterpolator} tối đa $1{,}6\cdot10^{-15}$ (30 nút Chebyshev, hàm Runge), đúng bằng mức sai số làm tròn.
+\end{itemize}
+
+\subsection{Dữ liệu}
+\textbf{Hàm thử} (theo sách~\cite{holmes}): $\cos(2\pi x)$ trên $[0,1]$ (hàm trơn, dùng để đo bậc hội tụ); hàm Runge $1/(1+25x^2)$ và $\tanh(100x-30)$ (đạo hàm cấp cao rất lớn); $|x|$ (không có đạo hàm tại 0).
+
+\textbf{Dữ liệu thật: Khí quyển chuẩn Hoa Kỳ 1976}~\cite{ussa} (U.S. Standard Atmosphere, 1976; tài liệu NOAA-S/T 76-1562, NASA-TM-X-74335). Đây là bảng chính thức cho nhiệt độ $T$, áp suất $P$ và mật độ $\rho$ của không khí theo độ cao. Bảng được \emph{tính từ một mô hình}: khí quyển chia thành 7 tầng theo độ cao địa thế vị $H$ (mép tầng tại 11, 20, 32, 47, 51, 71 km); trong mỗi tầng $T$ tuyến tính theo $H$, áp suất suy ra từ phương trình thuỷ tĩnh $dP/dH=-\rho g_0$, và $\rho=PM_0/(R^*T)$ (với $g_0=9{,}80665$ m/s², $R^*=8{,}31432$ J/(mol·K), $M_0=0{,}0289644$ kg/mol). Nhóm cài lại mô hình trong \texttt{khi\_quyen.py} và đối chiếu với các giá trị in trong bảng:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$H$ (km) & $P$ tính được (Pa) & $P$ trong bảng (Pa) & Lệch tương đối\\
+\midrule
+11 & 22\,632,06 & 22\,632,1 & $1{,}6\cdot10^{-6}$\\
+20 & 5\,474,889 & 5\,474,89 & $2{,}4\cdot10^{-7}$\\
+32 & 868,0187 & 868,019 & $3{,}6\cdot10^{-7}$\\
+47 & 110,9063 & 110,906 & $2{,}8\cdot10^{-6}$\\
+71 & 3,95642 & 3,95642 & $1{,}1\cdot10^{-7}$\\
+\bottomrule
+\end{tabular}
+\caption{Mô hình của nhóm khớp bảng chuẩn đến số chữ số được in.}\label{tab:ussa}
+\end{table}
+Vì có mô hình, ta biết giá trị đúng tại \emph{mọi} độ cao, nên đo được sai số thật của từng cách nội suy. Điều này không làm được với dữ liệu đo có nhiễu.
+
+Một đặc điểm quan trọng: tại mép mỗi tầng, $T$ đổi độ dốc (bị ``gãy''), nên $dT/dH$ nhảy, kéo theo $d\rho/dH$ cũng nhảy. Trên cả dải 0–80 km, $\rho$ chỉ liên tục chứ \emph{không} thuộc $C^2$; còn trong từng tầng, $\rho$ là hàm giải tích (trơn mọi cấp).
+
+\subsection{Kết quả với hàm thử}
+\textbf{Bậc hội tụ (T2).} Với $\cos(2\pi x)$, độ dốc đo được là 1,97 (tuyến tính), 2,03 (spline tự nhiên) và 4,03 (spline kẹp), khớp với Bảng~\ref{tab:tongket}. Đường Chebyshev cong xuống ngày càng dốc (hội tụ hàm mũ) và chạm khoảng $10^{-15}$ với khoảng 21 nút, rồi đi ngang. Mức đó là sai số làm tròn của số thực dấu phẩy động 64 bit (machine epsilon $\approx2{,}2\cdot10^{-16}$), không phải sai số của phương pháp.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.72\textwidth]{T2_hoi_tu_loglog.png}
+\caption{T2: sai số lớn nhất theo số nút với $f=\cos(2\pi x)$ trên $[0,1]$.}\label{fig:t2}
+\end{figure}
+
+\textbf{Số nút cần cho sai số $10^{-4}$ (T3).} Đây là câu trả lời cho bài toán bảng tra với $\cos(2\pi x)$:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Phương pháp & Theo chặn lý thuyết & Đo thực tế\\
+\midrule
+Tuyến tính từng khúc & 224 & 224\\
+Spline kẹp & 23 & 16\\
+Chebyshev & 10 & 9\\
+\bottomrule
+\end{tabular}
+\caption{T3. Sách in 1397 cho dòng đầu; tính lại $n\ge1+\pi/(\sqrt2\cdot10^{-2})\approx223{,}1$ cho 224, khớp thực nghiệm.}
+\end{table}
+Chặn của Định lý~\ref{dl:54} là chặt (đạt được), nên số đo trùng lý thuyết. Hai chặn còn lại chỉ là điều kiện đủ nên thực tế cần ít nút hơn.
+
+\textbf{Hiện tượng Runge (T4, T5).} Với 13 nút, đa thức trên nút cách đều có sai số 3,66; đổi sang nút Chebyshev (vẫn 13 nút) còn 0,069. Khi so Chebyshev với spline bằng đại lượng $E$: với ít nút thì spline tốt hơn, nhưng Chebyshev vượt lên ở khoảng 60 nút với hàm Runge, và phải tới khoảng 350–400 nút với $\tanh(100x-30)$, vì hàm này có đoạn dốc đứng làm đạo hàm cấp cao rất lớn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.49\textwidth]{T4_runge.png}\hfill
+\includegraphics[width=.49\textwidth]{T5_Runge.png}
+\caption{Trái (T4): hàm Runge với 13 nút. Phải (T5): sai số $E$ theo số nút, Chebyshev so với spline tự nhiên.}\label{fig:t4t5}
+\end{figure}
+
+\textbf{Khi giả thiết bị vi phạm (T6) và vị trí sai số của spline (T7).} Với $|x|$ (không có đạo hàm tại 0), cả ba phương pháp chỉ còn bậc khoảng 1 (đo được 1,00; 1,00; 0,98): các định lý không còn áp dụng. Với $\cos(2\pi x)$ và 21 nút, ở giữa đoạn hai loại spline có sai số như nhau (khoảng $2{,}6\cdot10^{-5}$), nhưng sát hai đầu spline tự nhiên lên tới $4{,}9\cdot10^{-3}$, gấp khoảng 190 lần, đúng như Định lý 5.6.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.49\textwidth]{T6_abs.png}\hfill
+\includegraphics[width=.49\textwidth]{T7_spline_vi_tri.png}
+\caption{Trái (T6): nội suy $|x|$. Phải (T7): sai số theo vị trí $x$ của spline tự nhiên và spline kẹp.}\label{fig:t6t7}
+\end{figure}
+
+\subsection{Kết quả với dữ liệu khí quyển chuẩn}
+\textbf{T10a: trong một tầng.} Trong tầng đối lưu 0–11 km, $\rho$ là hàm trơn. Đo sai số tương đối lớn nhất theo số nút: bậc đo được 1,99 (tuyến tính), 1,97 (spline tự nhiên), 3,97 (spline kẹp, với $\rho'$ ở hai đầu tính từ mô hình), và Chebyshev chạm $10^{-15}$ chỉ với khoảng 12 nút (Hình~\ref{fig:t10a}). Dữ liệu thật cho đúng các bậc mà lý thuyết dự đoán.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.68\textwidth]{T10a_tang_doi_luu.png}
+\caption{T10a: mật độ không khí trong tầng đối lưu.}\label{fig:t10a}
+\end{figure}
+
+\textbf{T10b: bảng tra cả dải 0–80 km.} Lập bảng $\rho$ với bước $h$ rồi nội suy, đo sai số tương đối lớn nhất trên cả dải:
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrcccccc}
+\toprule
+& & \multicolumn{2}{c}{Nội suy $\rho$} & \multicolumn{3}{c}{Nội suy $\ln\rho$} & Nhiệt độ $T$ (K)\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-8}
+$h$ & Số nút & Tuyến tính & Spline & Tuyến tính & Spline & Spline từng tầng & Spline\\
+\midrule
+4 km & 21 & $5{,}5\cdot10^{-2}$ & $1{,}6\cdot10^{-2}$ & $2{,}6\cdot10^{-2}$ & $1{,}5\cdot10^{-2}$ & $1{,}0\cdot10^{-4}$ & 3,1\\
+2 km & 41 & $1{,}4\cdot10^{-2}$ & $1{,}0\cdot10^{-2}$ & $1{,}6\cdot10^{-2}$ & $1{,}0\cdot10^{-2}$ & $3{,}6\cdot10^{-6}$ & 2,2\\
+1 km & 81 & $3{,}5\cdot10^{-3}$ & $3{,}0\cdot10^{-3}$ & $4{,}6\cdot10^{-4}$ & $2{,}6\cdot10^{-3}$ & $5{,}2\cdot10^{-7}$ & 0,55\\
+0,5 km & 161 & $8{,}7\cdot10^{-4}$ & $1{,}4\cdot10^{-3}$ & $1{,}2\cdot10^{-4}$ & $1{,}3\cdot10^{-3}$ & $3{,}4\cdot10^{-8}$ & 0,28\\
+\bottomrule
+\end{tabular}
+\caption{T10b: sai số tương đối lớn nhất của $\rho$ (và sai số tuyệt đối của $T$) trên 0–80 km.}\label{tab:t10b}
+\end{table}
+
+\textbf{Phân tích.}
+\begin{itemize}[leftmargin=*]
+\item Spline đi qua cả dải \textbf{không hơn} nội suy tuyến tính, và giảm $h$ đi một nửa chỉ giảm sai số khoảng 2 lần (bậc 1), giống thí nghiệm $|x|$. Nguyên nhân: $\rho$ bị gãy tại mép các tầng, vi phạm giả thiết $f\in C^4$ của Định lý 5.5. Hình~\ref{fig:t10b} cho thấy sai số dồn đúng về các mép tầng.
+\item \textbf{Cách sửa}: dựng spline \emph{riêng cho từng tầng}, luôn đặt nút tại mép tầng. Khi đó trong mỗi khúc hàm lại trơn, sai số giảm từ $2{,}6\cdot10^{-3}$ xuống $5{,}2\cdot10^{-7}$ (bước 1 km), tức khoảng 5000 lần, và lại giảm khoảng 16 lần mỗi khi $h$ giảm một nửa (bậc 4).
+\item Nội suy $\ln\rho$ thay vì $\rho$: $\rho$ giảm gần như hàm mũ theo độ cao nên $\ln\rho$ gần tuyến tính, dễ nội suy hơn. Với nội suy tuyến tính, sai số giảm khoảng 8 lần (bước 1 km).
+\item Nhiệt độ: vì $T$ tuyến tính từng khúc, nội suy tuyến tính với bước 1 km (có nút tại mọi mép tầng) cho sai số 0 (chỉ còn sai số làm tròn), trong khi spline sai tới 0,55 K vì bị ép phải trơn qua chỗ gãy.
+\end{itemize}
+
+\begin{figure}[H]
+\centering\includegraphics[width=.85\textwidth]{T10b_theo_do_cao.png}
+\caption{T10b: sai số tương đối theo độ cao, bảng bước 1 km. Nét đứt là mép các tầng.}\label{fig:t10b}
+\end{figure}
+
+\textbf{Trả lời bài toán bảng tra}: muốn sai số tương đối của $\rho$ dưới $10^{-6}$ trên 0–80 km, chỉ cần bảng bước 1 km (81 giá trị) với spline của $\ln\rho$ dựng riêng từng tầng. Spline trên cả dải với bước 0,5 km (161 giá trị) vẫn sai tới $10^{-3}$. \textbf{Biết cấu trúc của dữ liệu (chỗ gãy nằm đâu) quan trọng hơn việc chọn phương pháp bậc cao.}
+
+\subsection{Thời gian chạy}\label{sec:t8}
+Đo thời gian dựng hàm nội suy rồi tính tại $m=1000$ điểm, với $n$ từ 10 đến 4000 nút Chebyshev (mỗi cấu hình chạy 3 lần, lấy thời gian nhỏ nhất).
+
+\begin{figure}[H]
+\centering\includegraphics[width=.7\textwidth]{T8_thoi_gian.png}
+\caption{T8: thời gian chạy theo số nút (thang log–log).}\label{fig:t8}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Phương pháp & $n=100$ & $n=1003$ & $n=4000$\\
+\midrule
+Lagrange trực tiếp~\eqref{eq:lagrange} & 31,6 ms & — & —\\
+Barycentric, trọng số $\Oh(n^2)$ & 0,61 ms & 11,4 ms & 219 ms\\
+Barycentric, trọng số Chebyshev $\Oh(n)$ & 0,56 ms & 5,1 ms & 28 ms\\
+Spline bậc ba (SciPy) & 0,20 ms & 0,29 ms & 0,41 ms\\
+Tuyến tính (NumPy) & 0,013 ms & 0,026 ms & 0,085 ms\\
+\bottomrule
+\end{tabular}
+\caption{T8: thời gian dựng và tính 1000 điểm. Lagrange trực tiếp bỏ qua khi $n>600$ vì quá chậm (0,5 giây ở $n=399$).}
+\end{table}
+
+\textbf{Phân tích.} Lagrange trực tiếp có độ dốc 2,0, khớp $\Oh(mn^2)$; ở $n=100$ nó chậm hơn barycentric khoảng 50 lần. Barycentric với trọng số tính bằng tích có độ dốc khoảng 2 khi $n$ lớn (phần $\Oh(n^2)$ của bước 1 trội lên), còn với trọng số Chebyshev độ dốc khoảng 1, khớp $\Oh(mn)$. Spline và tuyến tính gần như không đổi trong khoảng đo, vì với $n\le4000$ thời gian chủ yếu là chi phí cố định của việc gọi hàm và tính $m$ điểm ($\Oh(m\log n)$). Số liệu thời gian có dao động ngẫu nhiên do chạy trên máy ảo.
+
+%==================== IV ====================
+\section{Kết luận}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Sai số của đa thức nội suy là tích của hai thừa số}: một phụ thuộc hàm, một phụ thuộc vị trí nút (Định lý 5.2). Từ công thức này giải thích được mọi kết quả khác: hiện tượng Runge, vì sao nội suy từng khúc luôn hội tụ, và vì sao nút Chebyshev tối ưu.
+\item \textbf{Lý thuyết và thực nghiệm khớp nhau} trên cả hàm thử lẫn dữ liệu thật: bậc đo được 1,97–1,99 cho tuyến tính, 3,97–4,03 cho spline kẹp; spline tự nhiên chỉ đạt bậc 2 do sai số dồn ở hai đầu.
+\item \textbf{Chọn phương pháp}: hàm trơn và được chọn nút thì dùng Chebyshev kết hợp barycentric (chính xác nhất, $\Oh(n)$ mỗi điểm); dữ liệu cho sẵn trên lưới cách đều thì dùng spline bậc ba (kẹp nếu biết đạo hàm ở hai đầu); không dùng đa thức bậc cao với nút cách đều.
+\item \textbf{Bài học từ dữ liệu thật}: khi dữ liệu có chỗ gãy (khí quyển chuẩn), mọi phương pháp đều tụt về bậc 1. Đặt nút tại chỗ gãy và nội suy từng đoạn trơn giảm sai số khoảng 5000 lần với cùng số giá trị trong bảng.
+\item \textbf{Hướng phát triển}: nội suy giữ tính đơn điệu (PCHIP, Akima) cho dữ liệu không được vọt lố; nội suy dữ liệu có nhiễu đo, khi đó nên dùng hồi quy (bình phương tối thiểu) thay vì nội suy.
+\end{itemize}
+
+%==================== TLTK ====================
+\begin{thebibliography}{99}\small
+\bibitem{holmes} M.~H. Holmes, \emph{Introduction to Scientific Computing and Data Analysis}, Texts in Computational Science and Engineering 13, Springer, 2016. Mục 5.5.
+\bibitem{soict} Vũ Văn Thiệu, Ban Hà Bằng, Tạ Duy Hoàng, \emph{Bài giảng Tính toán khoa học}, Chương 3: Đường cong khớp, Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.
+\bibitem{meijering} E.~Meijering, A chronology of interpolation: from ancient astronomy to modern signal and image processing, \emph{Proceedings of the IEEE}, 90(3):319--342, 2002.
+\bibitem{runge} C.~Runge, Über empirische Funktionen und die Interpolation zwischen äquidistanten Ordinaten, \emph{Zeitschrift für Mathematik und Physik}, 46:224--243, 1901.
+\bibitem{schoenberg} I.~J. Schoenberg, Contributions to the problem of approximation of equidistant data by analytic functions, \emph{Quarterly of Applied Mathematics}, 4(1):45--99, 1946.
+\bibitem{berrut} J.-P. Berrut, L.~N. Trefethen, Barycentric Lagrange interpolation, \emph{SIAM Review}, 46(3):501--517, 2004.
+\bibitem{atap} L.~N. Trefethen, \emph{Approximation Theory and Approximation Practice}, SIAM, 2012.
+\bibitem{hall} C.~A. Hall, W.~W. Meyer, Optimal error bounds for cubic spline interpolation, \emph{Journal of Approximation Theory}, 16(2):105--122, 1976.
+\bibitem{hagan} P.~S. Hagan, G.~West, Interpolation methods for curve construction, \emph{Applied Mathematical Finance}, 13(2):89--129, 2006.
+\bibitem{ussa} NOAA, NASA, USAF, \emph{U.S. Standard Atmosphere, 1976}, NOAA-S/T 76-1562, NASA-TM-X-74335, U.S. Government Printing Office, Washington D.C., 1976.
+\bibitem{scipy} P.~Virtanen và cộng sự, SciPy 1.0: fundamental algorithms for scientific computing in Python, \emph{Nature Methods}, 17:261--272, 2020.
+\end{thebibliography}
+
+\end{document}

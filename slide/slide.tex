@@ -1,0 +1,321 @@
+% Slide thuyết trình IT4110 – Nhóm 17 – Nội suy hàm số (10 phút)
+% Biên dịch: xelatex slide.tex (2 lần)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmathfont{Latin Modern Math}
+\usepackage{booktabs,tikz}
+\usepackage{hyperref}
+\graphicspath{{../code/hinh/}}
+\usetheme{default}
+\definecolor{navy}{HTML}{00376F}
+\definecolor{do}{HTML}{C00000}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{bg=navy!6}
+\setbeamercolor{block title alerted}{fg=white,bg=do}
+\setbeamercolor{block body alerted}{bg=do!6}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\nointerlineskip\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.2ex,leftskip=.6cm]{frametitle}\usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}Nhóm 17 · IT4110 \quad \insertframenumber/\inserttotalframenumber\hspace{.4cm}\vspace{.25cm}}
+\setbeamertemplate{itemize items}{\color{navy}$\blacktriangleright$}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\Oh}{\mathcal{O}}
+\newcommand{\hl}[1]{\textcolor{do}{\textbf{#1}}}
+
+\title{Nội suy hàm số: sai số, tốc độ hội tụ và ứng dụng}
+\subtitle{Mục 5.5 \emph{Function Interpolation} (M.\,H. Holmes)}
+
+\begin{document}
+%------------------------------------------------
+\begin{frame}[plain]
+\centering
+\vspace{-.2cm}
+\includegraphics[height=1.5cm]{logo-hust.png}\\[.2cm]
+{\small Đại học Bách khoa Hà Nội · Trường CNTT\&TT · Tính toán khoa học (IT4110)}\\[.5cm]
+{\Large\bfseries\color{navy} Nội suy hàm số: sai số, tốc độ hội tụ và ứng dụng}\\[.15cm]
+{\small Mục 5.5 \emph{Function Interpolation}, sách của M.\,H.~Holmes}\\[.5cm]
+\begin{columns}[T]
+\column{.36\textwidth}\small
+\textbf{GVHD:} TS. Tạ Duy Hoàng\\
+\textbf{Nhóm 17}
+\column{.44\textwidth}\small
+\begin{tabular}{@{}ll@{}}
+Đỗ Quang Vinh & 202516941\\
+Nguyễn Thanh Tùng & 202516937\\
+Trần Minh Phú & 202526876\\
+Nguyễn Trần Nam Trung & 202516925\\
+\end{tabular}
+\end{columns}
+\end{frame}
+
+%================ I ================
+\begin{frame}{I. Bài toán: dựng bảng tra rồi nội suy}
+\begin{columns}[T]
+\column{.52\textwidth}
+\small
+\begin{itemize}
+\item Chỉ biết $y_i=f(x_i)$ tại $n+1$ \textbf{nút} (node). Tìm $g$ dễ tính với $g(x_i)=y_i$, dùng $g(x)$ thay $f(x)$ ở giữa các nút.
+\item Ví dụ thật: \textbf{bảng khí quyển chuẩn} (U.S. Standard Atmosphere 1976): mật độ không khí theo độ cao.
+\item Ba câu hỏi:
+\begin{enumerate}
+\item Sai số $\norm{f-g}$ lớn cỡ nào?
+\item Tăng số nút thì sai số giảm nhanh cỡ nào: $h^2$? $h^4$? nhanh hơn?
+\item Chọn \hl{phương pháp} nào, đặt nút \hl{ở đâu}?
+\end{enumerate}
+\end{itemize}
+\column{.46\textwidth}
+\includegraphics[height=.6\textheight]{T1_cos_6_diem.png}
+\end{columns}
+\vspace{.15cm}
+{\footnotesize \textbf{Ngoài phần đã học} (Lagrange, spline): vì sao có sai số đó, nút Chebyshev, thuật toán barycentric, kiểm chứng trên dữ liệu thật.}
+\end{frame}
+
+%================ II ================
+\begin{frame}{II.1 Gốc của mọi kết quả: định lý sai số (Holmes ĐL 5.2)}
+\begin{block}{Với $f\in C^{n+1}$, mỗi $x$ có $\eta$ sao cho}
+\[
+f(x)-p_n(x)=\underbrace{\frac{f^{(n+1)}(\eta)}{(n+1)!}}_{\text{do hàm, không chọn được}}\;\cdot\;\underbrace{(x-x_1)\cdots(x-x_{n+1})}_{q_{n+1}(x):\ \text{do vị trí nút, \hl{chọn được}}}
+\]
+\end{block}
+\begin{itemize}
+\item Chứng minh: $F(z)=f-p_n-c\,q_{n+1}$ có $n+2$ nghiệm $\Rightarrow$ Rolle $n+1$ lần $\Rightarrow F^{(n+1)}(\eta)=0$.
+\item Hai cách làm nhỏ sai số:
+\begin{itemize}
+\item \textbf{Hạ bậc}: chia nhỏ đoạn, dùng đa thức bậc thấp trên từng khúc (tuyến tính $\frac{h^2}{8}\norm{f''}$, spline kẹp $\frac{5}{384}h^4\norm{f^{(4)}}$).
+\item \textbf{Chọn nút}: giữ một đa thức, đặt nút sao cho $\norm{q_{n+1}}$ nhỏ nhất $\Rightarrow$ nút Chebyshev.
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{II.2 Hiện tượng Runge: thêm nút lại tệ hơn}
+\begin{columns}[T]
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{T4_runge.png}
+\column{.48\textwidth}\small
+$f=\dfrac1{1+25x^2}$, nút cách đều:\\[.1cm]
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Số nút & 5 & 13 & 21\\
+\midrule
+$\norm{f-p_n}$ & 0,44 & 3,66 & \hl{59,8}\\
+\bottomrule
+\end{tabular}
+
+\vspace{.25cm}
+Giải thích bằng ĐL 5.2:
+\begin{itemize}
+\item $|q_{n+1}|$ sát biên lớn gấp \textbf{\textasciitilde300 lần} ở giữa (13 nút).
+\item $\norm{f^{(k)}}/k!\ge5^k$: tăng \textbf{cấp số nhân}.
+\end{itemize}
+Hàm trơn chưa đủ, đạo hàm cấp cao phải không quá lớn.
+\end{columns}
+\end{frame}
+
+\begin{frame}{II.3 Nút Chebyshev: đặt nút để $\norm{q_{n+1}}$ nhỏ nhất}
+\begin{columns}[T]
+\column{.55\textwidth}\small
+\begin{itemize}
+\item $T_0=1,\ T_1=x,\ T_{k+1}=2xT_k-T_{k-1}$; trên $[-1,1]$: $T_k(x)=\cos(k\arccos x)$.
+\item \textbf{Tính chất cực tiểu}: mọi đa thức bậc $k$ hệ số đầu 1 có $\max|P|\ge2^{1-k}$, đạt bằng khi $P=2^{1-k}T_k$.\\
+{\footnotesize (Phản chứng: hiệu đổi dấu $k$ lần nhưng bậc $\le k-1$.)}
+\item $q_{n+1}$ có hệ số đầu 1 $\Rightarrow$ chọn nút = nghiệm $T_{n+1}$:
+\[
+x_i=\tfrac{a+b}2+\tfrac{b-a}2\cos\tfrac{(2i-1)\pi}{2(n+1)}
+\]
+\item Sai số $\le\dfrac{2}{(n+1)!}\Big(\dfrac{b-a}4\Big)^{n+1}\norm{f^{(n+1)}}$: \hl{giảm theo hàm mũ}.
+\end{itemize}
+\column{.43\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.9]
+\draw[gray] (-1,0)--(1,0);
+\draw[navy,thick] (1,0) arc (0:180:1);
+\foreach \i in {1,...,9}{
+  \pgfmathsetmacro{\t}{(2*\i-1)*180/18}
+  \draw[do!70,dashed] ({cos(\t)},{sin(\t)})--({cos(\t)},0);
+  \fill[navy] ({cos(\t)},{sin(\t)}) circle (.025);
+  \fill[do] ({cos(\t)},0) circle (.035);}
+\node[below,font=\scriptsize] at (-1,0) {$-1$};
+\node[below,font=\scriptsize] at (1,0) {$1$};
+\end{tikzpicture}\\[.1cm]
+{\footnotesize Góc đều trên nửa đường tròn, chiếu xuống: nút dày ở hai đầu.}\\[.2cm]
+{\small Runge, 13 nút: cách đều $3{,}66$ $\to$ Chebyshev \hl{0,069}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{II.4 Thuật toán barycentric: tính đa thức nội suy trong $\Oh(n)$}
+\begin{columns}[T]
+\column{.52\textwidth}\small
+Lagrange trực tiếp: $n+1$ tích, mỗi tích $n$ thừa số $\Rightarrow\Oh(n^2)$ \textbf{mỗi điểm}.
+
+\vspace{.15cm}
+Đặt $w_i=1/\prod_{j\ne i}(x_i-x_j)$ thì $\ell_i(x)=q_{n+1}(x)\frac{w_i}{x-x_i}$. Chia cho cùng công thức với $f\equiv1$, $q_{n+1}$ triệt tiêu:
+\[
+p_n(x)=\frac{\sum_i \frac{w_i}{x-x_i}y_i}{\sum_i\frac{w_i}{x-x_i}}
+\]
+Nút Chebyshev: $w_i=(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$ (công thức đóng).
+\column{.46\textwidth}\small
+\begin{block}{Thuật toán}
+\textbf{B1} (1 lần): tính $w_i$. $\Oh(n^2)$; Chebyshev $\Oh(n)$.\\
+\textbf{B2} (mỗi $t$): nếu $t=x_k$ trả $y_k$; ngược lại $c_i=w_i/(t-x_i)$, trả $\sum c_iy_i/\sum c_i$. $\Oh(n)$.
+\end{block}
+\begin{tabular}{@{}lc@{}}
+\toprule
+$m$ điểm, $n$ nút & Chi phí\\
+\midrule
+Lagrange trực tiếp & $\Oh(mn^2)$\\
+Barycentric & $\Oh(n^2+mn)$\\
+Bary.\ + Chebyshev & $\Oh(mn)$\\
+\bottomrule
+\end{tabular}\\[.1cm]
+{\footnotesize Cài đặt: tính $w_i$ bằng tổng log để không tràn số.}
+\end{columns}
+\end{frame}
+
+%================ III ================
+\begin{frame}{III.1 Kết quả: bậc hội tụ đo được khớp lý thuyết}
+\begin{columns}[T]
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{T2_hoi_tu_loglog.png}
+\column{.48\textwidth}\small
+$e\approx Ch^p\Rightarrow\log e$ là đường thẳng dốc $p$.\\[.15cm]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Phương pháp & Lý thuyết & Đo được\\
+\midrule
+Tuyến tính & 2 & 1,97\\
+Spline tự nhiên & 2 & 2,03\\
+Spline kẹp & 4 & 4,03\\
+Chebyshev & hàm mũ & $10^{-15}$ ở \textasciitilde21 nút\\
+\bottomrule
+\end{tabular}\\[.2cm]
+Sai số $10^{-4}$ với $\cos 2\pi x$ cần: \textbf{224} nút (tuyến tính), \textbf{16} (spline kẹp), \textbf{9} (Chebyshev).\\[.1cm]
+{\footnotesize Spline tự nhiên chỉ bậc 2 vì $s''=0$ ở biên là sai: sát biên sai số gấp \textasciitilde190 lần giữa đoạn.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{III.2 Dữ liệu thật: khí quyển chuẩn 1976 (NOAA/NASA)}
+\begin{columns}[T]
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{T10b_theo_do_cao.png}
+\column{.48\textwidth}\footnotesize
+Mô hình 7 tầng, nhóm cài lại, khớp bảng chuẩn đến $3\cdot10^{-6}$. Nhiệt độ \textbf{gãy} ở mép tầng.\\[.1cm]
+Sai số tương đối lớn nhất của $\rho$, 0–80 km:\\
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Cách nội suy & $h=1$ km & $h=0{,}5$ km\\
+\midrule
+Tuyến tính $\rho$ & $3{,}5\cdot10^{-3}$ & $8{,}7\cdot10^{-4}$\\
+Spline $\rho$ & $3{,}0\cdot10^{-3}$ & $1{,}4\cdot10^{-3}$\\
+Spline $\ln\rho$ cả dải & $2{,}6\cdot10^{-3}$ & $1{,}3\cdot10^{-3}$\\
+\hl{Spline $\ln\rho$ từng tầng} & \hl{$5{,}2\cdot10^{-7}$} & \hl{$3{,}4\cdot10^{-8}$}\\
+\bottomrule
+\end{tabular}\\[.15cm]
+\begin{itemize}
+\item Qua chỗ gãy: vi phạm $f\in C^4$, mọi cách tụt về \textbf{bậc 1}.
+\item Đặt nút tại mép tầng, nội suy từng tầng: \hl{giảm \textasciitilde5000 lần}, lại bậc 4.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{III.3 Độ phức tạp: lý thuyết và thời gian đo}
+\begin{columns}[T]
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{T8_thoi_gian.png}
+\column{.48\textwidth}\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Phương pháp & Dựng & 1 điểm\\
+\midrule
+Tuyến tính & $\Oh(1)$ & $\Oh(\log n)$\\
+Spline bậc ba & $\Oh(n)$ (Thomas) & $\Oh(\log n)$\\
+Lagrange trực tiếp & — & $\Oh(n^2)$\\
+Barycentric & $\Oh(n^2)$ & $\Oh(n)$\\
+Bary.\ + Chebyshev & $\Oh(n)$ & $\Oh(n)$\\
+\bottomrule
+\end{tabular}\\[.2cm]
+Đo với $m=1000$ điểm (CPU Xeon 2,1 GHz, 4 lõi ảo, RAM 15 GiB, Python 3.13/NumPy):
+\begin{itemize}
+\item Độ dốc đo: Lagrange \textbf{2,0}; bary.\ Chebyshev \textbf{\textasciitilde1}.
+\item $n=100$: Lagrange 31,6 ms, barycentric 0,6 ms (\textasciitilde50 lần).
+\item $n=4000$: bary.\ 219 ms, bary.\ Chebyshev 28 ms.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Kết luận}
+\begin{itemize}
+\item Sai số = (phần do hàm) $\times$ (phần do nút). Từ đó suy ra Runge, nội suy từng khúc, nút Chebyshev.
+\item \textbf{Chọn phương pháp}
+\begin{itemize}
+\item Được chọn nút, hàm trơn: \hl{Chebyshev + barycentric} (hội tụ hàm mũ, $\Oh(n)$/điểm).
+\item Dữ liệu trên lưới cho sẵn: \hl{spline bậc ba} (kẹp nếu biết đạo hàm ở biên).
+\item Không dùng đa thức bậc cao với nút cách đều.
+\end{itemize}
+\item \textbf{Dữ liệu thật}: biết chỗ gãy nằm đâu quan trọng hơn chọn phương pháp bậc cao.
+\item Lý thuyết khớp thực nghiệm: bậc 2 / 2 / 4 đo được 1,97 / 2,03 / 4,03.
+\end{itemize}
+\vspace{.3cm}
+\centering\small Mã nguồn, báo cáo: \url{https://github.com/vylkdajia/ttkh-noi-suy-ham-so}
+\end{frame}
+
+\begin{frame}[plain]
+\centering\vfill
+{\Huge\bfseries\color{navy} Cảm ơn thầy và các bạn!}\\[.5cm]
+{\large Nhóm 17 xin nhận câu hỏi}
+\vfill
+\end{frame}
+
+%================ DỰ PHÒNG ================
+\appendix
+\begin{frame}{Dự phòng 1: chứng minh ĐL 5.2 đầy đủ}
+\small
+Cho $x$ không trùng nút, đặt $c=\dfrac{f(x)-p_n(x)}{q_{n+1}(x)}$, $F(z)=f(z)-p_n(z)-c\,q_{n+1}(z)$.
+\begin{enumerate}
+\item $F(x_i)=0$ tại $n+1$ nút, và $F(x)=0$ do cách chọn $c$: \textbf{$n+2$ nghiệm}.
+\item Rolle: giữa 2 nghiệm của $F$ có 1 nghiệm của $F'$ $\Rightarrow$ $F'$ có $n+1$ nghiệm, \dots, $F^{(n+1)}$ có $\ge1$ nghiệm $\eta$.
+\item $p_n^{(n+1)}\equiv0$ (bậc $\le n$), $q_{n+1}^{(n+1)}\equiv(n+1)!$ (bậc $n+1$, hệ số đầu 1).
+\item $0=f^{(n+1)}(\eta)-c\,(n+1)!\Rightarrow c=\dfrac{f^{(n+1)}(\eta)}{(n+1)!}$.
+\end{enumerate}
+\textbf{Hệ quả, tuyến tính từng khúc} ($n=1$ trên mỗi khúc): $|q_2|=|(x-x_i)(x-x_i-h)|\le h^2/4$ tại trung điểm $\Rightarrow\norm{f-g}\le\frac{h^2}{8}\norm{f''}$. Bậc đa thức không tăng theo số nút nên không có Runge.
+\end{frame}
+
+\begin{frame}{Dự phòng 2: tính chất cực tiểu và $T_k=\cos(k\arccos x)$}
+\small
+\textbf{$T_k=\cos(k\theta)$, $x=\cos\theta$}: $\cos((k+1)\theta)+\cos((k-1)\theta)=2\cos\theta\cos(k\theta)$ — cùng truy hồi, cùng $T_0,T_1$.
+
+\textbf{Hệ quả}: $|T_k|\le1$; đạt $\pm1$ luân phiên tại $k+1$ điểm $\cos(j\pi/k)$; nghiệm $\cos\frac{(2i-1)\pi}{2k}$; hệ số đầu $2^{k-1}$.
+
+\textbf{Cực tiểu}: giả sử $P$ bậc $k$, hệ số đầu 1, $\max|P|<2^{1-k}$. $D=2^{1-k}T_k-P$ có bậc $\le k-1$. Tại $y_j=\cos(j\pi/k)$: $D(y_j)$ cùng dấu $(-1)^j$, $j=0..k$ $\Rightarrow$ $k$ lần đổi dấu $\Rightarrow$ $k$ nghiệm $\Rightarrow D\equiv0$. Mâu thuẫn.
+
+\textbf{Đổi đoạn}: $x=\frac{a+b}2+\frac{b-a}2z$ nhân $q_{n+1}$ với $\big(\frac{b-a}2\big)^{n+1}$, nên $\norm{q_{n+1}}=2\big(\frac{b-a}4\big)^{n+1}$.
+\end{frame}
+
+\begin{frame}{Dự phòng 3: so Chebyshev với spline, và khi giả thiết sai}
+\begin{columns}[T]
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{T5_Runge.png}\\
+{\footnotesize Runge: Chebyshev vượt spline từ \textasciitilde60 nút; với $\tanh(100x-30)$ phải \textasciitilde350–400 nút.}
+\column{.48\textwidth}
+\includegraphics[width=\textwidth]{T6_abs.png}\\
+{\footnotesize $|x|$ không khả vi tại 0: cả 3 cách chỉ còn bậc \textasciitilde1. Giống hệt khí quyển chuẩn qua mép tầng.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dự phòng 4: dữ liệu và môi trường}
+\small
+\begin{itemize}
+\item \textbf{Nguồn}: \emph{U.S. Standard Atmosphere, 1976}, NOAA-S/T 76-1562, NASA-TM-X-74335. Mép tầng $H=0,11,20,32,47,51,71$ km; $L=-6{,}5;0;1;2{,}8;0;-2{,}8;-2$ K/km; $T_0=288{,}15$ K, $P_0=101\,325$ Pa.
+\item Trong tầng: $T=T_b+L(H-H_b)$; $P$ từ $dP/dH=-\rho g_0$; $\rho=PM_0/(R^*T)$.
+\item \textbf{Vì sao dùng mô hình}: biết giá trị đúng ở mọi độ cao nên đo được sai số thật; dữ liệu đo có nhiễu thì không.
+\item \textbf{Nội suy $\ln\rho$}: $\rho$ giảm gần hàm mũ nên $\ln\rho$ gần tuyến tính.
+\item \textbf{Môi trường}: máy ảo, Intel Xeon 2,10 GHz (4 lõi ảo), RAM 15 GiB, Ubuntu 24.04, Python 3.13, NumPy 2.5, SciPy 1.18. Kiểm tra: barycentric tự cài lệch SciPy $\le1{,}6\cdot10^{-15}$.
+\end{itemize}
+\end{frame}
+
+\end{document}
