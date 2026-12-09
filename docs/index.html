@@ -37,7 +37,8 @@ footer{text-align:center;color:#666;font-size:.85rem;padding:1.5rem}
 <h1>Nội suy hàm số: sai số, tốc độ hội tụ và ứng dụng</h1>
 <p>Mục 5.5 <em>Function Interpolation</em>, sách của M. H. Holmes · GVHD: TS. Tạ Duy Hoàng · Nhóm 17</p>
 <nav>
-<a href="#slide">Slide</a>
+<a href="trinh-chieu.html"><b>▶ Trình chiếu</b></a>
+<a href="#slide">Xem slide</a>
 <a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/blob/main/bao-cao/main.pdf">Báo cáo (PDF)</a>
 <a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/blob/main/slide/slide.pdf">Slide (PDF)</a>
 <a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/tree/main/code">Mã nguồn</a>
@@ -59,9 +60,9 @@ footer{text-align:center;color:#666;font-size:.85rem;padding:1.5rem}
 
 <section id="slide">
 <h2>Slide thuyết trình</h2>
-<div class="viewer"><img id="sl" src="slide/s-01.jpg" alt="Slide 1"></div>
+<div class="viewer"><img id="sl" src="slide/s-01.webp" alt="Slide 1"></div>
 <div class="ctl"><button id="prev">← Trước</button><span id="num">1 / 15</span><button id="next">Sau →</button></div>
-<p style="font-size:.88rem;color:#555;text-align:center">Dùng phím mũi tên ← → để chuyển trang. Từ trang 12 là các trang dự phòng.</p>
+<p style="font-size:.88rem;color:#555;text-align:center">Dùng phím mũi tên ← → để chuyển trang. Từ trang 12 là các trang dự phòng. Để thuyết trình, bấm <a href="trinh-chieu.html">▶ Trình chiếu</a> (toàn màn hình, phóng to được).</p>
 </section>
 
 <section>
@@ -87,12 +88,12 @@ footer{text-align:center;color:#666;font-size:.85rem;padding:1.5rem}
 <footer>Nhóm 17 · IT4110 · Đại học Bách khoa Hà Nội</footer>
 
 <script>
-const N=15;let i=1;const im=document.getElementById('sl'),num=document.getElementById('num');
-function go(k){i=Math.min(N,Math.max(1,k));im.src='slide/s-'+String(i).padStart(2,'0')+'.jpg';im.alt='Slide '+i;num.textContent=i+' / '+N;}
+const N=15;let i=1;const im=document.getElementById('sl');im.style.cursor='zoom-in';im.onclick=()=>location.href='trinh-chieu.html#'+i;const _x=0,num=document.getElementById('num');
+function go(k){i=Math.min(N,Math.max(1,k));im.src='slide/s-'+String(i).padStart(2,'0')+'.webp';im.alt='Slide '+i;num.textContent=i+' / '+N;}
 document.getElementById('prev').onclick=()=>go(i-1);
 document.getElementById('next').onclick=()=>go(i+1);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1);});
-for(let k=2;k<=N;k++){const p=new Image();p.src='slide/s-'+String(k).padStart(2,'0')+'.jpg';}
+for(let k=2;k<=N;k++){const p=new Image();p.src='slide/s-'+String(k).padStart(2,'0')+'.webp';}
 </script>
 </body>
 </html>
