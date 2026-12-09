@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nội suy hàm số – Nhóm 17 – IT4110</title>
+<style>
+:root{--navy:#00376F;--red:#C00000;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1f24;background:var(--bg);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:2rem 1rem 1.5rem}
+.wrap{max-width:980px;margin:0 auto;padding:0 1rem}
+header h1{margin:.2rem 0 .3rem;font-size:1.7rem}
+header p{margin:.2rem 0;opacity:.9}
+nav{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+nav a{color:#fff;border:1px solid #ffffff80;border-radius:6px;padding:.35rem .8rem;text-decoration:none;font-size:.95rem}
+nav a:hover{background:#ffffff20}
+section{background:#fff;border-radius:10px;margin:1.2rem 0;padding:1.2rem 1.4rem;box-shadow:0 1px 3px #0001}
+h2{color:var(--navy);margin-top:0;font-size:1.25rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{padding:.35rem .5rem;border-bottom:1px solid #e3e6ea;text-align:left}
+.viewer{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.viewer img{display:block;width:100%;height:auto}
+.ctl{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.6rem}
+.ctl button{font-size:1rem;padding:.4rem 1rem;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.ctl button:hover{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.grid figure{margin:0}.grid img{width:100%;border:1px solid #e3e6ea;border-radius:6px}
+figcaption{font-size:.88rem;color:#555;margin-top:.3rem}
+.hl{color:var(--red);font-weight:600}
+footer{text-align:center;color:#666;font-size:.85rem;padding:1.5rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p>Đại học Bách khoa Hà Nội · Trường CNTT&amp;TT · Tính toán khoa học (IT4110)</p>
+<h1>Nội suy hàm số: sai số, tốc độ hội tụ và ứng dụng</h1>
+<p>Mục 5.5 <em>Function Interpolation</em>, sách của M. H. Holmes · GVHD: TS. Tạ Duy Hoàng · Nhóm 17</p>
+<nav>
+<a href="#slide">Slide</a>
+<a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/blob/main/bao-cao/main.pdf">Báo cáo (PDF)</a>
+<a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/blob/main/slide/slide.pdf">Slide (PDF)</a>
+<a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so/tree/main/code">Mã nguồn</a>
+<a href="https://github.com/vylkdajia/ttkh-noi-suy-ham-so">Repo GitHub</a>
+</nav>
+</div></header>
+
+<div class="wrap">
+<section>
+<h2>Thành viên</h2>
+<table>
+<tr><th>Họ và tên</th><th>MSSV</th></tr>
+<tr><td>Đỗ Quang Vinh</td><td>202516941</td></tr>
+<tr><td>Nguyễn Thanh Tùng</td><td>202516937</td></tr>
+<tr><td>Trần Minh Phú</td><td>202526876</td></tr>
+<tr><td>Nguyễn Trần Nam Trung</td><td>202516925</td></tr>
+</table>
+</section>
+
+<section id="slide">
+<h2>Slide thuyết trình</h2>
+<div class="viewer"><img id="sl" src="slide/s-01.jpg" alt="Slide 1"></div>
+<div class="ctl"><button id="prev">← Trước</button><span id="num">1 / 15</span><button id="next">Sau →</button></div>
+<p style="font-size:.88rem;color:#555;text-align:center">Dùng phím mũi tên ← → để chuyển trang. Từ trang 12 là các trang dự phòng.</p>
+</section>
+
+<section>
+<h2>Tóm tắt</h2>
+<ul>
+<li>Sai số đa thức nội suy = <b>(phần do hàm)</b> × <b>(phần do vị trí nút)</b> (Holmes, Định lý 5.2). Từ đó giải thích hiện tượng Runge, vì sao nội suy từng khúc luôn hội tụ, và vì sao nút Chebyshev tối ưu.</li>
+<li>Bậc hội tụ đo được khớp lý thuyết: tuyến tính 1,97 (lý thuyết 2), spline tự nhiên 2,03 (2), spline kẹp 4,03 (4); nút Chebyshev hội tụ theo hàm mũ.</li>
+<li>Thuật toán <b>barycentric</b> giảm chi phí tính đa thức nội suy từ O(n²) xuống O(n) mỗi điểm: nhanh hơn khoảng 50 lần ở n = 100.</li>
+<li>Dữ liệu thật (Khí quyển chuẩn Hoa Kỳ 1976): mật độ không khí bị gãy tại mép các tầng. Nội suy spline riêng từng tầng giảm sai số <span class="hl">khoảng 5000 lần</span> so với spline trên cả dải.</li>
+</ul>
+</section>
+
+<section>
+<h2>Một số kết quả</h2>
+<div class="grid">
+<figure><img src="hinh/T2_hoi_tu_loglog.png" alt="Bậc hội tụ"><figcaption>Sai số theo số nút (log–log): độ dốc là bậc hội tụ.</figcaption></figure>
+<figure><img src="hinh/T4_runge.png" alt="Runge"><figcaption>Hiện tượng Runge với 13 nút cách đều, và nút Chebyshev.</figcaption></figure>
+<figure><img src="hinh/T10b_theo_do_cao.png" alt="Khí quyển"><figcaption>Khí quyển chuẩn: sai số dồn về mép các tầng.</figcaption></figure>
+<figure><img src="hinh/T8_thoi_gian.png" alt="Thời gian"><figcaption>Thời gian chạy theo số nút: kiểm chứng độ phức tạp.</figcaption></figure>
+</div>
+</section>
+</div>
+<footer>Nhóm 17 · IT4110 · Đại học Bách khoa Hà Nội</footer>
+
+<script>
+const N=15;let i=1;const im=document.getElementById('sl'),num=document.getElementById('num');
+function go(k){i=Math.min(N,Math.max(1,k));im.src='slide/s-'+String(i).padStart(2,'0')+'.jpg';im.alt='Slide '+i;num.textContent=i+' / '+N;}
+document.getElementById('prev').onclick=()=>go(i-1);
+document.getElementById('next').onclick=()=>go(i+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1);});
+for(let k=2;k<=N;k++){const p=new Image();p.src='slide/s-'+String(k).padStart(2,'0')+'.jpg';}
+</script>
+</body>
+</html>
