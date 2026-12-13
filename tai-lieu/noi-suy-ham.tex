@@ -114,7 +114,7 @@ Tại nút $x_k$ chỉ còn lại số hạng $i=k$, nên $p_n(x_k)=y_k$.
 \end{proof}
 
 \begin{ytuong}
-Tính duy nhất có hệ quả thực tế: Lagrange, Newton, giải hệ Vandermonde hay dạng barycentric (mục 10) đều cho \emph{cùng một đa thức}. Chúng chỉ khác nhau ở chi phí tính toán và độ ổn định số.
+Tính duy nhất có hệ quả thực tế: Lagrange, Newton hay giải hệ Vandermonde đều cho \emph{cùng một đa thức}. Chúng chỉ khác nhau ở chi phí tính toán và độ ổn định số.
 \end{ytuong}
 
 \begin{vd}
@@ -486,16 +486,7 @@ z_i=\cos\frac{(2i-1)\pi}{2n},\quad x_i=\tfrac12[a+b+(b-a)z_i].
 \]
 \texttt{lagrange\_eval(x, y, xx)} cài đặt đúng (5.29)–(5.30): hai vòng lặp lồng nhau, ngoài theo $i$, trong theo $j\ne i$. Chi phí $O(n^2)$ cho \emph{mỗi} điểm cần tính.
 
-\subsection{Dạng barycentric (scipy dùng)}
-Đặt $w_i=1/\prod_{j\ne i}(x_i-x_j)$ (tính một lần, $O(n^2)$). Khi đó $\ell_i(x)=q(x)\dfrac{w_i}{x-x_i}$, nên
-\[
-p(x)=q(x)\sum_i\frac{w_i\,y_i}{x-x_i}.
-\]
-Áp dụng cho $f\equiv1$ (đa thức nội suy của hằng số 1 chính là 1, theo tính duy nhất): $1=q(x)\sum_i\frac{w_i}{x-x_i}$. Chia hai đẳng thức cho nhau, $q(x)$ triệt tiêu:
-\[
-p(x)=\frac{\sum_i \frac{w_i y_i}{x-x_i}}{\sum_i\frac{w_i}{x-x_i}}.
-\]
-Mỗi điểm chỉ tốn $O(n)$ phép tính, và ổn định số tốt. Còn cách giải hệ Vandermonde thì không nên dùng: ma trận Vandermonde có \textbf{số điều kiện} (Ch2 trên lớp) tăng theo hàm mũ với $n$.
+Khi cần hàng trăm nút, \texttt{thi\_nghiem.py} dùng \texttt{scipy.interpolate.BarycentricInterpolator} để tính cho nhanh. Nó cho \emph{đúng} đa thức Lagrange ở trên (đa thức nội suy là duy nhất), chỉ khác cách tính; thí nghiệm T0 kiểm tra hai bên lệch nhau không quá $10^{-15}$. Không nên giải hệ Vandermonde: ma trận Vandermonde có \textbf{số điều kiện} (Ch2 trên lớp) tăng theo hàm mũ với $n$.
 
 \subsection{Mỗi thí nghiệm kiểm định lý nào}
 \begin{center}

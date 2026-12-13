@@ -73,7 +73,7 @@ Nguyễn Trần Nam Trung & 202516925\\
 \includegraphics[height=.6\textheight]{T1_cos_6_diem.png}
 \end{columns}
 \vspace{.15cm}
-{\footnotesize \textbf{Ngoài phần đã học} (Lagrange, spline): vì sao có sai số đó, nút Chebyshev, thuật toán barycentric, kiểm chứng trên dữ liệu thật.}
+{\footnotesize \textbf{Ngoài phần đã học} (Lagrange, spline): vì sao có sai số đó, nút Chebyshev, kiểm chứng trên dữ liệu thật.}
 \end{frame}
 
 %================ II ================
@@ -158,35 +158,6 @@ x_i=\tfrac{a+b}2+\tfrac{b-a}2\cos\tfrac{(2i-1)\pi}{2(n+1)}
 \end{columns}
 \end{frame}
 
-\begin{frame}{II.4 Thuật toán barycentric: tính đa thức nội suy trong $\Oh(n)$}
-\begin{columns}[T]
-\column{.52\textwidth}\small
-Lagrange trực tiếp: $n+1$ tích, mỗi tích $n$ thừa số $\Rightarrow\Oh(n^2)$ \textbf{mỗi điểm}.
-
-\vspace{.15cm}
-Đặt $w_i=1/\prod_{j\ne i}(x_i-x_j)$ thì $\ell_i(x)=q_{n+1}(x)\frac{w_i}{x-x_i}$. Chia cho cùng công thức với $f\equiv1$, $q_{n+1}$ triệt tiêu:
-\[
-p_n(x)=\frac{\sum_i \frac{w_i}{x-x_i}y_i}{\sum_i\frac{w_i}{x-x_i}}
-\]
-Nút Chebyshev: $w_i=(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$ (công thức đóng).
-\column{.46\textwidth}\small
-\begin{block}{Thuật toán}
-\textbf{B1} (1 lần): tính $w_i$. $\Oh(n^2)$; Chebyshev $\Oh(n)$.\\
-\textbf{B2} (mỗi $t$): nếu $t=x_k$ trả $y_k$; ngược lại $c_i=w_i/(t-x_i)$, trả $\sum c_iy_i/\sum c_i$. $\Oh(n)$.
-\end{block}
-\begin{tabular}{@{}lc@{}}
-\toprule
-$m$ điểm, $n$ nút & Chi phí\\
-\midrule
-Lagrange trực tiếp & $\Oh(mn^2)$\\
-Barycentric & $\Oh(n^2+mn)$\\
-Bary.\ + Chebyshev & $\Oh(mn)$\\
-\bottomrule
-\end{tabular}\\[.1cm]
-{\footnotesize Cài đặt: tính $w_i$ bằng tổng log để không tràn số.}
-\end{columns}
-\end{frame}
-
 %================ III ================
 \begin{frame}{III.1 Kết quả: bậc hội tụ đo được khớp lý thuyết}
 \begin{columns}[T]
@@ -233,37 +204,12 @@ Spline $\ln\rho$ cả dải & $2{,}6\cdot10^{-3}$ & $1{,}3\cdot10^{-3}$\\
 \end{columns}
 \end{frame}
 
-\begin{frame}{III.3 Độ phức tạp: lý thuyết và thời gian đo}
-\begin{columns}[T]
-\column{.5\textwidth}
-\includegraphics[width=\textwidth]{T8_thoi_gian.png}
-\column{.48\textwidth}\footnotesize
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Phương pháp & Dựng & 1 điểm\\
-\midrule
-Tuyến tính & $\Oh(1)$ & $\Oh(\log n)$\\
-Spline bậc ba & $\Oh(n)$ (Thomas) & $\Oh(\log n)$\\
-Lagrange trực tiếp & — & $\Oh(n^2)$\\
-Barycentric & $\Oh(n^2)$ & $\Oh(n)$\\
-Bary.\ + Chebyshev & $\Oh(n)$ & $\Oh(n)$\\
-\bottomrule
-\end{tabular}\\[.2cm]
-Đo với $m=1000$ điểm (CPU Xeon 2,1 GHz, 4 lõi ảo, RAM 15 GiB, Python 3.13/NumPy):
-\begin{itemize}
-\item Độ dốc đo: Lagrange \textbf{2,0}; bary.\ Chebyshev \textbf{\textasciitilde1}.
-\item $n=100$: Lagrange 31,6 ms, barycentric 0,6 ms (\textasciitilde50 lần).
-\item $n=4000$: bary.\ 219 ms, bary.\ Chebyshev 28 ms.
-\end{itemize}
-\end{columns}
-\end{frame}
-
 \begin{frame}{Kết luận}
 \begin{itemize}
 \item Sai số = (phần do hàm) $\times$ (phần do nút). Từ đó suy ra Runge, nội suy từng khúc, nút Chebyshev.
 \item \textbf{Chọn phương pháp}
 \begin{itemize}
-\item Được chọn nút, hàm trơn: \hl{Chebyshev + barycentric} (hội tụ hàm mũ, $\Oh(n)$/điểm).
+\item Được chọn nút, hàm trơn: \hl{nút Chebyshev} (hội tụ hàm mũ).
 \item Dữ liệu trên lưới cho sẵn: \hl{spline bậc ba} (kẹp nếu biết đạo hàm ở biên).
 \item Không dùng đa thức bậc cao với nút cách đều.
 \end{itemize}
@@ -324,7 +270,7 @@ Cho $x$ không trùng nút, đặt $c=\dfrac{f(x)-p_n(x)}{q_{n+1}(x)}$, $F(z)=f(
 \item Trong tầng: $T=T_b+L(H-H_b)$; $P$ từ $dP/dH=-\rho g_0$; $\rho=PM_0/(R^*T)$.
 \item \textbf{Vì sao dùng mô hình}: biết giá trị đúng ở mọi độ cao nên đo được sai số thật; dữ liệu đo có nhiễu thì không.
 \item \textbf{Nội suy $\ln\rho$}: $\rho$ giảm gần hàm mũ nên $\ln\rho$ gần tuyến tính.
-\item \textbf{Môi trường}: máy ảo, Intel Xeon 2,10 GHz (4 lõi ảo), RAM 15 GiB, Ubuntu 24.04, Python 3.13, NumPy 2.5, SciPy 1.18. Kiểm tra: barycentric tự cài lệch SciPy $\le1{,}6\cdot10^{-15}$.
+\item \textbf{Môi trường}: máy ảo, Intel Xeon 2,10 GHz (4 lõi ảo), RAM 15 GiB, Ubuntu 24.04, Python 3.13, NumPy 2.5, SciPy 1.18. Kiểm tra: Lagrange tự cài lệch SciPy $\le1{,}0\cdot10^{-15}$.
 \end{itemize}
 \end{frame}
 

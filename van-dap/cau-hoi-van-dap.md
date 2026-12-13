@@ -15,7 +15,7 @@ Tại nút thì g đúng tuyệt đối theo định nghĩa. Sai số chỉ xu�
 **3. ★ Đa thức nội suy có duy nhất không? Chứng minh.**
 Có. Nếu p và q cùng bậc ≤ n và cùng qua n+1 điểm thì p − q có bậc ≤ n nhưng có n+1 nghiệm, nên p − q ≡ 0.
 
-**4. ★ Vậy Lagrange, Newton, Vandermonde, barycentric khác gì nhau?**
+**4. ★ Vậy Lagrange, Newton, Vandermonde khác gì nhau?**
 Cùng ra MỘT đa thức (do duy nhất). Chỉ khác chi phí tính và độ ổn định khi làm tròn số.
 
 **5. h là gì, "bậc hội tụ p" là gì?**
@@ -90,59 +90,41 @@ Không. Với ít nút thì spline tốt hơn. Hàm Runge: Chebyshev vượt t�
 **25. Đồ thị Chebyshev đi ngang ở khoảng 10⁻¹⁵, vì sao?**
 Đó là giới hạn làm tròn của số thực 64 bit (machine epsilon ≈ 2,2·10⁻¹⁶), không phải sai số của phương pháp.
 
-## F. Barycentric và độ phức tạp
+## F. Độ phức tạp
 
 **26. ★ Vì sao tính Lagrange trực tiếp tốn O(n²) mỗi điểm?**
 Có n+1 hàm ℓ_i, mỗi hàm là tích n thừa số. Với m điểm thì tổng là O(m·n²).
 
-**27. ★ Suy ra công thức barycentric.**
-w_i = 1/Π_{j≠i}(x_i − x_j), khi đó ℓ_i(x) = q(x)·w_i/(x − x_i). Viết công thức này cho f ≡ 1 (được nội suy đúng) thì 1 = q(x)·Σw_i/(x − x_i). Chia hai đẳng thức cho nhau, q triệt tiêu: p(x) = Σ[w_i y_i/(x − x_i)] / Σ[w_i/(x − x_i)].
-
-**28. ★ Độ phức tạp của barycentric?**
-Bước 1 (tính w_i, làm một lần): O(n²). Với nút Chebyshev có công thức đóng w_i = (−1)^i sin((2i−1)π/(2(n+1))), nên chỉ O(n). Bước 2: O(n) mỗi điểm. Tổng O(n² + mn), hoặc O(mn) với Chebyshev.
-
-**29. Nhân mọi w_i với một hằng số có sao không?**
-Không sao, vì hằng số xuất hiện ở cả tử và mẫu nên triệt tiêu. Nhờ vậy mới được bỏ hằng số chung trong công thức Chebyshev, và được chia cho w lớn nhất để tránh tràn số.
-
-**30. Khi t trùng nút thì sao?**
-Chia cho 0. Phải kiểm tra trước: nếu t = x_k thì trả về y_k luôn.
-
-**31. Vì sao tính w_i bằng tổng logarit?**
-Với n lớn, tích của n hiệu số có thể tràn số (quá lớn) hoặc về 0. Cộng log rồi trừ đi giá trị lớn nhất trước khi lấy mũ thì không bị tràn.
-
-**32. ★ Độ phức tạp của spline?**
+**27. ★ Độ phức tạp của spline?**
 Dựng: giải hệ ba đường chéo bằng thuật toán Thomas, O(n). Tính tại 1 điểm: tìm khúc chứa điểm bằng tìm kiếm nhị phân O(log n), rồi tính đa thức bậc 3 O(1).
-
-**33. Kết quả đo thời gian khớp lý thuyết thế nào?**
-Trên log–log, độ dốc của Lagrange trực tiếp là 2,0 (khớp O(n²)), của barycentric Chebyshev khoảng 1 (khớp O(n)). Ở n = 100: 31,6 ms so với 0,6 ms. Spline gần như phẳng vì với n ≤ 4000 thì chi phí cố định áp đảo.
 
 ## G. Dữ liệu thật: khí quyển chuẩn
 
-**34. ★ Nguồn dữ liệu? Vì sao tin được?**
+**28. ★ Nguồn dữ liệu? Vì sao tin được?**
 U.S. Standard Atmosphere 1976 (NOAA-S/T 76-1562, NASA-TM-X-74335). Nhóm cài lại mô hình 7 tầng và đối chiếu với bảng gốc: lệch tối đa 3·10⁻⁶, tức đúng đến số chữ số được in.
 
-**35. Vì sao dùng mô hình chứ không dùng số đo trực tiếp?**
+**29. Vì sao dùng mô hình chứ không dùng số đo trực tiếp?**
 Có mô hình thì biết giá trị đúng ở mọi độ cao, nên đo được sai số thật của từng cách nội suy. Số đo có nhiễu thì không biết đâu là giá trị đúng.
 
-**36. ★ Vì sao spline trên cả dải 0–80 km không hơn tuyến tính?**
+**30. ★ Vì sao spline trên cả dải 0–80 km không hơn tuyến tính?**
 Nhiệt độ tuyến tính trong từng tầng nên bị gãy tại mép tầng, kéo theo dρ/dH nhảy. ρ không thuộc C⁴, vi phạm giả thiết của định lý spline, nên mọi cách đều tụt về bậc 1 (giống thí nghiệm |x|).
 
-**37. ★ Cách sửa và hiệu quả?**
+**31. ★ Cách sửa và hiệu quả?**
 Dựng spline riêng từng tầng, luôn có nút tại mép tầng. Với bảng bước 1 km, sai số giảm từ 2,6·10⁻³ xuống 5,2·10⁻⁷, tức khoảng 5000 lần, và lấy lại bậc 4.
 
-**38. Vì sao nội suy ln ρ chứ không phải ρ?**
+**32. Vì sao nội suy ln ρ chứ không phải ρ?**
 ρ giảm gần như theo hàm mũ khi lên cao, nên ln ρ gần tuyến tính, dễ nội suy hơn.
 
-**39. Vì sao nội suy tuyến tính nhiệt độ T với bước 1 km lại đúng tuyệt đối?**
+**33. Vì sao nội suy tuyến tính nhiệt độ T với bước 1 km lại đúng tuyệt đối?**
 T tuyến tính từng khúc, và mọi mép tầng (11, 20, 32, 47, 51, 71 km) đều là số nguyên km nên trở thành nút. Nội suy tuyến tính khi đó trùng khớp T. Spline thì sai tới 0,55 K vì bị ép phải trơn qua chỗ gãy.
 
 ## H. Câu tổng hợp
 
-**40. ★ Nếu phải chọn một phương pháp cho bài toán thật, nhóm chọn gì?**
-Được chọn nút và hàm trơn: Chebyshev + barycentric. Dữ liệu cho sẵn trên lưới: spline bậc ba (kẹp hoặc not-a-knot). Dữ liệu có chỗ gãy: đặt nút tại chỗ gãy, nội suy từng đoạn. Không bao giờ dùng đa thức bậc cao với nút cách đều.
+**34. ★ Nếu phải chọn một phương pháp cho bài toán thật, nhóm chọn gì?**
+Được chọn nút và hàm trơn: nút Chebyshev. Dữ liệu cho sẵn trên lưới: spline bậc ba (kẹp hoặc not-a-knot). Dữ liệu có chỗ gãy: đặt nút tại chỗ gãy, nội suy từng đoạn. Không bao giờ dùng đa thức bậc cao với nút cách đều.
 
-**41. Sách in 1397 nút cho bảng tra tuyến tính, nhóm ra 224. Ai đúng?**
+**35. Sách in 1397 nút cho bảng tra tuyến tính, nhóm ra 224. Ai đúng?**
 Tính lại: h²/8·(2π)² ≤ 10⁻⁴ cho n ≥ 1 + π/(√2·10⁻²) ≈ 223,1, tức 224 nút. Thực nghiệm cũng đo được 224. Số 1397 trong sách là sai.
 
-**42. Hướng phát triển?**
+**36. Hướng phát triển?**
 Nội suy giữ tính đơn điệu (PCHIP, Akima) để không vọt lố. Với dữ liệu có nhiễu thì chuyển sang hồi quy.

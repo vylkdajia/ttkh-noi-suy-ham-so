@@ -89,7 +89,7 @@ Sai số được đo bằng hai đại lượng: sai số lớn nhất $\norm{f
 \subsection{Lịch sử}
 Nội suy là một trong những bài toán lâu đời nhất của toán học tính toán~\cite{meijering}. Các bảng thiên văn của Babylon thời Seleucid (ba thế kỷ cuối trước Công nguyên) đã dùng nội suy để lấp chỗ trống giữa các số liệu quan sát; Hipparchus (thế kỷ II TCN) và Ptolemy (\emph{Almagest}, khoảng năm 140) dùng nội suy tuyến tính trong bảng lượng giác. Newton đặt nền móng cho nội suy đa thức với các công thức sai phân trong \emph{Principia} (1687) và \emph{Methodus Differentialis} (1711). Công thức mà ngày nay gọi là ``công thức Lagrange'' thực ra được Waring công bố năm 1779, và Lagrange công bố lại 16 năm sau đó~\cite{meijering}.
 
-Cuối thế kỷ XIX, Chebyshev nghiên cứu bài toán xấp xỉ đều tốt nhất và các đa thức mang tên ông; nghiệm của chúng về sau trở thành cách chọn nút tối ưu cho nội suy. Năm 1901, Runge chỉ ra rằng với nút cách đều, đa thức nội suy của hàm $1/(1+25x^2)$ \emph{không} hội tụ khi tăng số nút~\cite{runge}: thêm dữ liệu chưa chắc đã tốt hơn. Năm 1946, Schoenberg đưa ra khái niệm \emph{spline} toán học~\cite{schoenberg}, lấy tên từ cây thước dẻo mà thợ vẽ dùng để kẻ đường cong trơn. Từ đó spline trở thành công cụ chuẩn trong đồ hoạ máy tính và xử lý ảnh. Gần đây, dạng barycentric của công thức Lagrange~\cite{berrut} được xem là cách tính đa thức nội suy nhanh và ổn định nhất.
+Cuối thế kỷ XIX, Chebyshev nghiên cứu bài toán xấp xỉ đều tốt nhất và các đa thức mang tên ông; nghiệm của chúng về sau trở thành cách chọn nút tối ưu cho nội suy. Năm 1901, Runge chỉ ra rằng với nút cách đều, đa thức nội suy của hàm $1/(1+25x^2)$ \emph{không} hội tụ khi tăng số nút~\cite{runge}: thêm dữ liệu chưa chắc đã tốt hơn. Năm 1946, Schoenberg đưa ra khái niệm \emph{spline} toán học~\cite{schoenberg}, lấy tên từ cây thước dẻo mà thợ vẽ dùng để kẻ đường cong trơn. Từ đó spline trở thành công cụ chuẩn trong đồ hoạ máy tính và xử lý ảnh.
 
 \subsection{Ứng dụng}
 \begin{itemize}[leftmargin=*]
@@ -105,8 +105,7 @@ Bài giảng Chương 3 của học phần~\cite{soict} đã trình bày nội s
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Phân tích sai số}: vì sao sai số có dạng như vậy (Định lý 5.2 và chứng minh), vì sao có hiện tượng Runge, vì sao spline tự nhiên kém ở hai đầu.
 \item \textbf{Nút Chebyshev}: đa thức Chebyshev, tính chất cực tiểu, vì sao các nút này tối ưu.
-\item \textbf{Thuật toán barycentric}: cách tính đa thức nội suy với chi phí $\Oh(n)$ mỗi điểm.
-\item \textbf{Kiểm chứng bằng thực nghiệm}: đo bậc hội tụ, thời gian chạy, và áp dụng cho dữ liệu khí quyển chuẩn.
+\item \textbf{Kiểm chứng bằng thực nghiệm}: đo bậc hội tụ và áp dụng cho dữ liệu khí quyển chuẩn.
 \end{enumerate}
 
 %==================== II ====================
@@ -117,7 +116,7 @@ Bài giảng Chương 3 của học phần~\cite{soict} đã trình bày nội s
 \begin{equation}\label{eq:lagrange}
 p_n(x)=\sum_{i=1}^{n+1}y_i\,\ell_i(x),\qquad \ell_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}.
 \end{equation}
-Duy nhất vì nếu hai đa thức bậc $\le n$ cùng đi qua $n+1$ điểm thì hiệu của chúng có $n+1$ nghiệm, nên phải bằng 0. Hệ quả quan trọng: dạng Lagrange, dạng Newton, giải hệ Vandermonde hay dạng barycentric (mục~\ref{sec:bary}) đều cho \emph{cùng một đa thức}; chúng chỉ khác nhau về chi phí và độ ổn định số.
+Duy nhất vì nếu hai đa thức bậc $\le n$ cùng đi qua $n+1$ điểm thì hiệu của chúng có $n+1$ nghiệm, nên phải bằng 0. Hệ quả quan trọng: dạng Lagrange, dạng Newton hay giải hệ Vandermonde đều cho \emph{cùng một đa thức}; chúng chỉ khác nhau về chi phí và độ ổn định số.
 
 \textbf{Nội suy tuyến tính từng khúc}: nối các điểm liền nhau bằng đoạn thẳng.
 
@@ -222,28 +221,6 @@ Phụ lục A ở cuối báo cáo giải thích lại các bước trên, bắt
 
 \textbf{Ý nghĩa hình học}: chia nửa đường tròn trên $[a,b]$ thành các góc bằng nhau rồi chiếu xuống trục hoành; các nút dày ở hai đầu, đúng chỗ $|q_{n+1}|$ của nút cách đều bị phình to. Có $(n+1)!$ ở mẫu số nên với hàm trơn mà đạo hàm cấp cao không tăng quá nhanh, sai số giảm \textbf{theo hàm mũ}, nhanh hơn mọi $h^p$.
 
-\subsection{Thuật toán barycentric}\label{sec:bary}
-Tính trực tiếp công thức~\eqref{eq:lagrange} tại một điểm $x$ cần $n+1$ đa thức $\ell_i$, mỗi cái là tích $n$ thừa số: chi phí $\Oh(n^2)$ \emph{cho mỗi điểm}. Với bảng tra phải tính hàng triệu điểm thì quá chậm. Dạng barycentric~\cite{berrut} giảm chi phí này xuống $\Oh(n)$.
-
-\textbf{Suy ra công thức.} Đặt \emph{trọng số} $w_i=1/\prod_{j\ne i}(x_i-x_j)$, chỉ phụ thuộc các nút. Khi đó $\ell_i(x)=q_{n+1}(x)\,\dfrac{w_i}{x-x_i}$, nên
-\[
-p_n(x)=q_{n+1}(x)\sum_i\frac{w_i\,y_i}{x-x_i}.
-\]
-Áp dụng đúng công thức này cho hàm hằng $f\equiv1$ (được nội suy chính xác) ta có $1=q_{n+1}(x)\sum_i\frac{w_i}{x-x_i}$. Chia hai đẳng thức cho nhau, $q_{n+1}$ triệt tiêu:
-\begin{equation}\label{eq:bary}
-p_n(x)=\frac{\displaystyle\sum_{i=1}^{n+1}\frac{w_i}{x-x_i}\,y_i}{\displaystyle\sum_{i=1}^{n+1}\frac{w_i}{x-x_i}}.
-\end{equation}
-Nhân mọi $w_i$ với cùng một hằng số thì~\eqref{eq:bary} không đổi. Nhờ đó, với nút Chebyshev~\eqref{eq:nutcheb} có công thức đóng~\cite{berrut}: $w_i=(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$, không cần tính tích nào.
-
-\begin{thuattoan}{Nội suy barycentric}
-\textbf{Vào:} nút $x_1,\dots,x_{n+1}$; giá trị $y_1,\dots,y_{n+1}$; các điểm cần tính $t_1,\dots,t_m$.\\
-\textbf{Bước 1 (làm một lần).} Với mỗi $i$: $w_i\leftarrow1/\prod_{j\ne i}(x_i-x_j)$. Chi phí $\Oh(n^2)$. \emph{Với nút Chebyshev:} $w_i\leftarrow(-1)^i\sin\frac{(2i-1)\pi}{2(n+1)}$, chi phí $\Oh(n)$.\\
-\textbf{Bước 2 (cho mỗi điểm $t$).} Nếu $t=x_k$ với một $k$ nào đó thì trả về $y_k$. Ngược lại tính $c_i=w_i/(t-x_i)$, rồi trả về $\sum c_iy_i\big/\sum c_i$. Chi phí $\Oh(n)$.\\
-\textbf{Tổng chi phí:} $\Oh(n^2+mn)$, hoặc $\Oh(mn)$ với nút Chebyshev; so với $\Oh(mn^2)$ khi tính trực tiếp~\eqref{eq:lagrange}.
-\end{thuattoan}
-
-Hai lưu ý khi cài đặt (tệp \texttt{loi.py}): khi $n$ lớn, tích trong $w_i$ có thể tràn số hoặc về 0, nên nhóm tính tổng các logarit rồi mới lấy mũ và chia chung cho giá trị lớn nhất; và phải xử lý riêng trường hợp $t$ trùng một nút để tránh chia cho 0.
-
 \subsection{Đo bậc hội tụ bằng thực nghiệm}
 Nếu sai số $e(h)\approx C\,h^p$ thì $\log e\approx\log C+p\log h$: trên đồ thị log–log, sai số là một \textbf{đường thẳng có độ dốc $p$}. Nhóm đo $e$ với nhiều giá trị $h$ rồi lấy $p$ là hệ số góc của đường thẳng bình phương tối thiểu đi qua các điểm $(\log h,\log e)$. Nếu sai số giảm theo hàm mũ thì đồ thị log–log cong xuống, không thẳng.
 
@@ -259,10 +236,10 @@ Tuyến tính từng khúc & $\frac18h^2\norm{f''}$ & 2 & $\Oh(1)$ & $\Oh(\log n
 Spline tự nhiên & $\Oh(h^2)$; bên trong $\Oh(h^4)$ & 2 & $\Oh(n)$ & $\Oh(\log n)$\\
 Spline kẹp & $\frac5{384}h^4\norm{f^{(4)}}$ & 4 & $\Oh(n)$ & $\Oh(\log n)$\\
 Đa thức, nút cách đều & có thể phân kỳ (Runge) & — & \multicolumn{2}{l}{như dòng dưới}\\
-Đa thức, nút Chebyshev & $\frac{2}{(n+1)!}\big(\frac{b-a}4\big)^{n+1}\norm{f^{(n+1)}}$ & hàm mũ & $\Oh(n)$ (bary.) & $\Oh(n)$\\
+Đa thức, nút Chebyshev & $\frac{2}{(n+1)!}\big(\frac{b-a}4\big)^{n+1}\norm{f^{(n+1)}}$ & hàm mũ & — & $\Oh(n^2)$\\
 \bottomrule
 \end{tabular}
-\caption{Sai số và độ phức tạp. ``Tính 1 điểm'' với nội suy từng khúc là $\Oh(\log n)$ vì phải tìm khúc chứa điểm bằng tìm kiếm nhị phân.}\label{tab:tongket}
+\caption{Sai số và độ phức tạp. ``Tính 1 điểm'' với nội suy từng khúc là $\Oh(\log n)$ vì phải tìm khúc chứa điểm bằng tìm kiếm nhị phân; với đa thức là $\Oh(n^2)$ khi tính trực tiếp công thức Lagrange~\eqref{eq:lagrange}.}\label{tab:tongket}
 \end{table}
 
 %==================== III ====================
@@ -270,10 +247,10 @@ Spline kẹp & $\frac5{384}h^4\norm{f^{(4)}}$ & 4 & $\Oh(n)$ & $\Oh(\log n)$\\
 
 \subsection{Môi trường}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Phần cứng}: máy ảo trên đám mây, CPU Intel Xeon @ 2,10 GHz (4 lõi ảo), RAM 15 GiB. Thời gian chạy ở mục~\ref{sec:t8} đo trên máy này, nên chỉ có ý nghĩa so sánh tương đối giữa các phương pháp.
+\item \textbf{Phần cứng}: máy ảo trên đám mây, CPU Intel Xeon @ 2,10 GHz (4 lõi ảo), RAM 15 GiB.
 \item \textbf{Phần mềm}: Ubuntu 24.04.5, Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1~\cite{scipy}, Matplotlib 3.11.2.
-\item \textbf{Mã nguồn}: \texttt{loi.py} (nút Chebyshev, Lagrange trực tiếp, barycentric do nhóm tự cài), \texttt{khi\_quyen.py} (mô hình khí quyển chuẩn), \texttt{thi\_nghiem.py} (các thí nghiệm T0–T10). Spline dùng \texttt{scipy.interpolate.CubicSpline}. Toàn bộ mã nguồn, báo cáo và slide ở \url{https://github.com/vylkdajia/ttkh-noi-suy-ham-so}.
-\item \textbf{Kiểm tra cài đặt (T0)}: barycentric và Lagrange trực tiếp của nhóm lệch so với \texttt{scipy.interpolate.BarycentricInterpolator} tối đa $1{,}6\cdot10^{-15}$ (30 nút Chebyshev, hàm Runge), đúng bằng mức sai số làm tròn.
+\item \textbf{Mã nguồn}: \texttt{loi.py} (nút Chebyshev, Lagrange trực tiếp do nhóm tự cài), \texttt{khi\_quyen.py} (mô hình khí quyển chuẩn), \texttt{thi\_nghiem.py} (các thí nghiệm T0–T10). Spline dùng \texttt{scipy.interpolate.CubicSpline}; khi cần tính đa thức nội suy với hàng trăm nút, nhóm dùng \texttt{scipy.interpolate.}\allowbreak\texttt{BarycentricInterpolator}, cho đúng đa thức Lagrange~\eqref{eq:lagrange} (đa thức nội suy là duy nhất) nhưng tính nhanh hơn. Toàn bộ mã nguồn, báo cáo và slide ở \url{https://github.com/vylkdajia/ttkh-noi-suy-ham-so}.
+\item \textbf{Kiểm tra cài đặt (T0)}: Lagrange trực tiếp của nhóm lệch so với \texttt{scipy.interpolate.}\allowbreak\texttt{BarycentricInterpolator} tối đa $1{,}0\cdot10^{-15}$ (30 nút Chebyshev, hàm Runge), đúng bằng mức sai số làm tròn.
 \end{itemize}
 
 \subsection{Dữ liệu}
@@ -382,38 +359,12 @@ $h$ & Số nút & Tuyến tính & Spline & Tuyến tính & Spline & Spline từn
 
 \textbf{Trả lời bài toán bảng tra}: muốn sai số tương đối của $\rho$ dưới $10^{-6}$ trên 0–80 km, chỉ cần bảng bước 1 km (81 giá trị) với spline của $\ln\rho$ dựng riêng từng tầng. Spline trên cả dải với bước 0,5 km (161 giá trị) vẫn sai tới $10^{-3}$. \textbf{Biết cấu trúc của dữ liệu (chỗ gãy nằm đâu) quan trọng hơn việc chọn phương pháp bậc cao.}
 
-\subsection{Thời gian chạy}\label{sec:t8}
-Đo thời gian dựng hàm nội suy rồi tính tại $m=1000$ điểm, với $n$ từ 10 đến 4000 nút Chebyshev (mỗi cấu hình chạy 3 lần, lấy thời gian nhỏ nhất).
-
-\begin{figure}[H]
-\centering\includegraphics[width=.7\textwidth]{T8_thoi_gian.png}
-\caption{T8: thời gian chạy theo số nút (thang log–log).}\label{fig:t8}
-\end{figure}
-
-\begin{table}[H]
-\centering\small
-\begin{tabular}{lccc}
-\toprule
-Phương pháp & $n=100$ & $n=1003$ & $n=4000$\\
-\midrule
-Lagrange trực tiếp~\eqref{eq:lagrange} & 31,6 ms & — & —\\
-Barycentric, trọng số $\Oh(n^2)$ & 0,61 ms & 11,4 ms & 219 ms\\
-Barycentric, trọng số Chebyshev $\Oh(n)$ & 0,56 ms & 5,1 ms & 28 ms\\
-Spline bậc ba (SciPy) & 0,20 ms & 0,29 ms & 0,41 ms\\
-Tuyến tính (NumPy) & 0,013 ms & 0,026 ms & 0,085 ms\\
-\bottomrule
-\end{tabular}
-\caption{T8: thời gian dựng và tính 1000 điểm. Lagrange trực tiếp bỏ qua khi $n>600$ vì quá chậm (0,5 giây ở $n=399$).}
-\end{table}
-
-\textbf{Phân tích.} Lagrange trực tiếp có độ dốc 2,0, khớp $\Oh(mn^2)$; ở $n=100$ nó chậm hơn barycentric khoảng 50 lần. Barycentric với trọng số tính bằng tích có độ dốc khoảng 2 khi $n$ lớn (phần $\Oh(n^2)$ của bước 1 trội lên), còn với trọng số Chebyshev độ dốc khoảng 1, khớp $\Oh(mn)$. Spline và tuyến tính gần như không đổi trong khoảng đo, vì với $n\le4000$ thời gian chủ yếu là chi phí cố định của việc gọi hàm và tính $m$ điểm ($\Oh(m\log n)$). Số liệu thời gian có dao động ngẫu nhiên do chạy trên máy ảo.
-
 %==================== IV ====================
 \section{Kết luận}
 \begin{itemize}[leftmargin=*]
 \item \textbf{Sai số của đa thức nội suy là tích của hai thừa số}: một phụ thuộc hàm, một phụ thuộc vị trí nút (Định lý 5.2). Từ công thức này giải thích được mọi kết quả khác: hiện tượng Runge, vì sao nội suy từng khúc luôn hội tụ, và vì sao nút Chebyshev tối ưu.
 \item \textbf{Lý thuyết và thực nghiệm khớp nhau} trên cả hàm thử lẫn dữ liệu thật: bậc đo được 1,97–1,99 cho tuyến tính, 3,97–4,03 cho spline kẹp; spline tự nhiên chỉ đạt bậc 2 do sai số dồn ở hai đầu.
-\item \textbf{Chọn phương pháp}: hàm trơn và được chọn nút thì dùng Chebyshev kết hợp barycentric (chính xác nhất, $\Oh(n)$ mỗi điểm); dữ liệu cho sẵn trên lưới cách đều thì dùng spline bậc ba (kẹp nếu biết đạo hàm ở hai đầu); không dùng đa thức bậc cao với nút cách đều.
+\item \textbf{Chọn phương pháp}: hàm trơn và được chọn nút thì dùng nút Chebyshev (chính xác nhất, sai số giảm theo hàm mũ); dữ liệu cho sẵn trên lưới cách đều thì dùng spline bậc ba (kẹp nếu biết đạo hàm ở hai đầu); không dùng đa thức bậc cao với nút cách đều.
 \item \textbf{Bài học từ dữ liệu thật}: khi dữ liệu có chỗ gãy (khí quyển chuẩn), mọi phương pháp đều tụt về bậc 1. Đặt nút tại chỗ gãy và nội suy từng đoạn trơn giảm sai số khoảng 5000 lần với cùng số giá trị trong bảng.
 \item \textbf{Hướng phát triển}: nội suy giữ tính đơn điệu (PCHIP, Akima) cho dữ liệu không được vọt lố; nội suy dữ liệu có nhiễu đo, khi đó nên dùng hồi quy (bình phương tối thiểu) thay vì nội suy.
 \end{itemize}
@@ -609,7 +560,6 @@ Tóm tắt để trả lời vấn đáp: Spline bậc ba có $4n$ ẩn; đi qua
 \bibitem{meijering} E.~Meijering, A chronology of interpolation: from ancient astronomy to modern signal and image processing, \emph{Proceedings of the IEEE}, 90(3):319--342, 2002.
 \bibitem{runge} C.~Runge, Über empirische Funktionen und die Interpolation zwischen äquidistanten Ordinaten, \emph{Zeitschrift für Mathematik und Physik}, 46:224--243, 1901.
 \bibitem{schoenberg} I.~J. Schoenberg, Contributions to the problem of approximation of equidistant data by analytic functions, \emph{Quarterly of Applied Mathematics}, 4(1):45--99, 1946.
-\bibitem{berrut} J.-P. Berrut, L.~N. Trefethen, Barycentric Lagrange interpolation, \emph{SIAM Review}, 46(3):501--517, 2004.
 \bibitem{atap} L.~N. Trefethen, \emph{Approximation Theory and Approximation Practice}, SIAM, 2012.
 \bibitem{hall} C.~A. Hall, W.~W. Meyer, Optimal error bounds for cubic spline interpolation, \emph{Journal of Approximation Theory}, 16(2):105--122, 1976.
 \bibitem{hagan} P.~S. Hagan, G.~West, Interpolation methods for curve construction, \emph{Applied Mathematical Finance}, 13(2):89--129, 2006.

@@ -12,10 +12,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.interpolate import BarycentricInterpolator, CubicSpline
 
-import time
-
 from khi_quyen import mat_do, nhiet_do, dao_ham_mat_do, H_B
-from loi import chebyshev_points, lagrange_eval, bary_weights, bary_weights_cheb, bary_eval
+from loi import chebyshev_points, lagrange_eval
 
 HINH = Path(__file__).with_name("hinh")
 HINH.mkdir(exist_ok=True)
@@ -45,6 +43,8 @@ def spline_clamped(f, df, a, b, n):
     x = np.linspace(a, b, n)
     return CubicSpline(x, f(x), bc_type=((1, df(a)), (1, df(b))))
 
+# Đa thức nội suy: dùng scipy BarycentricInterpolator để tính cho nhanh (T5 lên tới
+# 1000 nút). Kết quả là đúng đa thức Lagrange (5.29); T0 kiểm tra điều này.
 def poly_equal(f, df, a, b, n):
     x = np.linspace(a, b, n)
     return BarycentricInterpolator(x, f(x))
@@ -66,13 +66,13 @@ def bac_hoi_tu(ns, errs):
 
 # ---------- T0: kiểm tra phần lõi của nhóm với thư viện ----------
 def t0_kiem_tra_loi():
-    a, b, n = -1.0, 1.0, 7
+    a, b, n = -1.0, 1.0, 30
     x = chebyshev_points(a, b, n)
     xx = np.linspace(a, b, 201)
     lech = np.max(np.abs(lagrange_eval(x, f_runge(x), xx)
                          - BarycentricInterpolator(x, f_runge(x))(xx)))
     print(f"T0  lagrange_eval lệch so với scipy: {lech:.2e} (mong đợi < 1e-12)")
-    print(f"T0  điểm Chebyshev n=7: {np.round(np.sort(x), 4)}")
+    print(f"T0  điểm Chebyshev n=7: {np.round(np.sort(chebyshev_points(a, b, 7)), 4)}")
 
 # ---------- T1: Hình 5.14, 5.15 (cos, 6 điểm) ----------
 def t1():
@@ -186,51 +186,6 @@ def t7(n=21):
     ax.set_title(f"cos(2πx), {n} điểm: sai số dồn ở hai đầu với spline tự nhiên")
     fig.tight_layout(); fig.savefig(HINH / "T7_spline_vi_tri.png")
 
-# ---------- T8: thời gian chạy theo n (kiểm chứng độ phức tạp) ----------
-def _do(fn, lap=3):
-    best = 1e9
-    for _ in range(lap):
-        t = time.perf_counter(); fn(); best = min(best, time.perf_counter() - t)
-    return best
-
-def t8(m=1000):
-    """Dựng + tính tại m điểm. Lý thuyết (n nút):
-       Lagrange trực tiếp O(n²) mỗi điểm → O(m n²); barycentric: trọng số O(n²) + O(m n);
-       barycentric Chebyshev: trọng số O(n) + O(m n); spline: O(n) + O(m log n); tuyến tính: O(m log n)."""
-    a, b = -1.0, 1.0
-    xx = np.linspace(a, b, m)
-    ns = np.unique(np.logspace(1, np.log10(4000), 14).astype(int))
-    pp = {
-        "Lagrange trực tiếp": lambda x, y: lagrange_eval(x, y, xx),
-        "Barycentric (trọng số O(n²))": lambda x, y: bary_eval(x, y, bary_weights(x), xx),
-        "Barycentric Chebyshev (trọng số O(n))": lambda x, y: bary_eval(x, y, bary_weights_cheb(len(x)), xx),
-        "Spline bậc ba (scipy)": lambda x, y: CubicSpline(np.sort(x), y[np.argsort(x)])(xx),
-        "Tuyến tính (numpy)": lambda x, y: np.interp(xx, np.sort(x), y[np.argsort(x)]),
-    }
-    kq = {k: [] for k in pp}
-    fo = open(BANG / "T8.csv", "w", encoding="utf-8")
-    fo.write("n," + ",".join(pp) + "\n")
-    for n in ns:
-        x = chebyshev_points(a, b, n); y = f_runge(x)
-        dong = []
-        for k, fn in pp.items():
-            if k == "Lagrange trực tiếp" and n > 600:      # quá chậm, bỏ
-                kq[k].append(np.nan); dong.append(""); continue
-            t = _do(lambda: fn(x, y)); kq[k].append(t); dong.append(f"{t:.3e}")
-        fo.write(f"{n}," + ",".join(dong) + "\n")
-    fo.close()
-    fig, ax = plt.subplots(figsize=(7, 5.5))
-    for k, v in kq.items():
-        v = np.array(v); ok = ~np.isnan(v)
-        sl = np.polyfit(np.log(ns[ok][-5:]), np.log(v[ok][-5:]), 1)[0]
-        ax.loglog(ns[ok], v[ok], "o-", ms=3, label=f"{k} (độ dốc ≈ {sl:.1f})")
-        print(f"T8  {k:40s} độ dốc cuối ≈ {sl:.2f}")
-    ax.set_xlabel("số nút n"); ax.set_ylabel(f"thời gian dựng + tính {m} điểm (giây)")
-    ax.grid(True, which="both", alpha=.3)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=10)
-    ax.set_title("Thời gian chạy theo số nút")
-    fig.tight_layout(); fig.savefig(HINH / "T8_thoi_gian.png")
-
 # ---------- T9: đồ thị q_{n+1}(x) = Π(x − x_i), nút cách đều vs Chebyshev (ĐL 5.2, 5.9) ----------
 def _q(nut, xx):
     """q_{n+1}(xx) = Π_i (xx − x_i): thừa số của sai số chỉ phụ thuộc vị trí nút."""
@@ -283,7 +238,7 @@ def t10a():
         pp["Spline tự nhiên"].append(sai(CubicSpline(x, y, bc_type="natural")))
         pp["Spline kẹp"].append(sai(CubicSpline(x, y, bc_type=((1, da), (1, db)))))
         xc = chebyshev_points(a, b, n)
-        pp["Chebyshev"].append(max(sai(lambda t: bary_eval(xc, mat_do(xc), bary_weights_cheb(n), t)), 1e-17))
+        pp["Chebyshev"].append(max(sai(BarycentricInterpolator(xc, mat_do(xc))), 1e-17))
     fig, ax = plt.subplots(figsize=(7, 5.5))
     fo = open(BANG / "T10a.csv", "w", encoding="utf-8"); fo.write("phuong_phap,bac_do_duoc\n")
     for k, v in pp.items():
@@ -344,5 +299,5 @@ def t10b(b=80000.0):
     fig.tight_layout(); fig.savefig(HINH / "T10b_theo_do_cao.png")
 
 if __name__ == "__main__":
-    t0_kiem_tra_loi(); t1(); t2(); t3(); t4(); t5(); t6(); t7(); t8(); t9(); t10a(); t10b()
+    t0_kiem_tra_loi(); t1(); t2(); t3(); t4(); t5(); t6(); t7(); t9(); t10a(); t10b()
     print("Đã lưu hình vào", HINH)
