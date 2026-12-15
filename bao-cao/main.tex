@@ -214,7 +214,7 @@ Giả sử có $P$ với $\max|P|<2^{1-k}$. Đặt $D=2^{1-k}T_k-P$; hai đa th�
 
 Vì $q_{n+1}$ có hệ số cao nhất bằng 1, mọi cách đặt nút đều cho $\norm{q_{n+1}}\ge2^{-n}$, và dấu bằng xảy ra khi $q_{n+1}=2^{-n}T_{n+1}$, tức khi các nút là nghiệm của $T_{n+1}$. Đổi biến tuyến tính sang $[a,b]$:
 
-\begin{dl}[Holmes, Định lý 5.7 và 5.8]
+\begin{dl}[Holmes, Định lý 5.7 và 5.8]\label{dl:cheb-ab}
 Các nút làm $\norm{q_{n+1}}$ nhỏ nhất trên $[a,b]$ là
 \begin{equation}\label{eq:nutcheb}
 x_i=\frac{a+b}{2}+\frac{b-a}{2}\cos\frac{(2i-1)\pi}{2(n+1)},\qquad i=1,\dots,n+1,
@@ -224,6 +224,46 @@ và với các nút này
 \norm{f-p_n}\le\frac{2}{(n+1)!}\left(\frac{b-a}{4}\right)^{n+1}\norm{f^{(n+1)}}.
 \]
 \end{dl}
+\begin{proof}
+Ý tưởng: mọi việc đã làm xong trên $[-1,1]$, ta chỉ cần ``kéo giãn'' $[-1,1]$ thành $[a,b]$ rồi xem $q_{n+1}$ thay đổi thế nào.
+
+\textbf{Bước 1. Đổi biến.} Với $t\in[-1,1]$ đặt
+\[
+x=\frac{a+b}{2}+\frac{b-a}{2}\,t .
+\]
+Đây là một hàm bậc nhất: $t=-1$ cho $x=a$, $t=0$ cho trung điểm $\frac{a+b}{2}$, $t=1$ cho $x=b$. Mỗi $x\in[a,b]$ ứng với đúng một $t=\dfrac{2x-a-b}{b-a}$, nên ``$x$ chạy hết $[a,b]$'' cũng là ``$t$ chạy hết $[-1,1]$''. Số $\frac{b-a}{2}$ là hệ số co giãn (nửa độ dài đoạn), số $\frac{a+b}{2}$ là phép tịnh tiến.
+
+\textbf{Bước 2. Nút đi theo.} Mỗi nút $x_i$ ứng với một nút $t_i\in[-1,1]$ qua cùng công thức. Lấy hiệu, phần tịnh tiến $\frac{a+b}{2}$ triệt tiêu:
+\[
+x-x_i=\frac{b-a}{2}\,(t-t_i).
+\]
+
+\textbf{Bước 3. Thừa số $\left(\frac{b-a}{2}\right)^{n+1}$.} Đa thức nút có $n+1$ thừa số, mỗi thừa số mang một nhân tử $\frac{b-a}{2}$:
+\[
+q_{n+1}(x)=\prod_{i=1}^{n+1}\frac{b-a}{2}(t-t_i)=\left(\frac{b-a}{2}\right)^{n+1}Q(t),\qquad Q(t)=\prod_{i=1}^{n+1}(t-t_i).
+\]
+$Q$ có bậc $n+1$ và hệ số cao nhất bằng 1. Lấy max hai vế (Bước 1 cho biết hai đoạn được quét hết cùng lúc):
+\[
+\max_{[a,b]}|q_{n+1}|=\left(\frac{b-a}{2}\right)^{n+1}\max_{[-1,1]}|Q|.
+\]
+Thừa số đầu là hằng số, không phụ thuộc cách chọn nút. Vậy chọn nút $x_i$ tốt nhất trên $[a,b]$ cũng là chọn nút $t_i$ tốt nhất trên $[-1,1]$.
+
+\textbf{Bước 4. Áp dụng Định lý~\ref{dl:minimax}} với $k=n+1$: $\max_{[-1,1]}|Q|\ge2^{-n}$, dấu bằng khi $Q=2^{-n}T_{n+1}$, tức $t_i=\cos\frac{(2i-1)\pi}{2(n+1)}$. Thay $t_i$ vào Bước 1 được đúng công thức~\eqref{eq:nutcheb}, và
+\[
+\min\norm{q_{n+1}}=\left(\frac{b-a}{2}\right)^{n+1}2^{-n}=\frac{(b-a)^{n+1}}{2^{n+1}\cdot2^{n}}=\frac{2\,(b-a)^{n+1}}{4^{n+1}}=2\left(\frac{b-a}{4}\right)^{n+1}.
+\]
+
+\textbf{Bước 5. Cận sai số.} Từ~\eqref{eq:saiso}, $|f(x)-p_n(x)|\le\dfrac{\norm{f^{(n+1)}}}{(n+1)!}\norm{q_{n+1}}$. Thay $\norm{q_{n+1}}$ ở Bước 4 được cận trong định lý.
+\end{proof}
+
+\textbf{Ví dụ bằng số.} Đoạn $[0,4]$, ba nút ($n=2$). Ở đây $\frac{a+b}{2}=2$, $\frac{b-a}{2}=2$, nên $x=2+2t$.
+\begin{itemize}
+\item Nút trên $[-1,1]$: $t_i=\cos\frac{\pi}{6},\ \cos\frac{\pi}{2},\ \cos\frac{5\pi}{6}$, tức $0{,}8660$; $0$; $-0{,}8660$.
+\item Nút trên $[0,4]$: $x_i=2+2t_i$, tức $3{,}7321$; $2$; $0{,}2679$.
+\item $\norm{q_3}=2^3\cdot2^{-2}=2$ (cũng bằng $2\left(\frac44\right)^3=2$). Với ba nút cách đều $0,2,4$ thì $\norm{q_3}=\frac{16}{3\sqrt3}\approx3{,}08$, lớn hơn khoảng 1,5 lần.
+\item Với $f=\sin x$ thì $\norm{f'''}=1$, cận là $\frac{2}{3!}\cdot1^3\cdot1=\frac13\approx0{,}333$. Đo trên lưới mịn: sai số lớn nhất $0{,}215$ với nút Chebyshev và $0{,}278$ với nút cách đều.
+\end{itemize}
+
 Hình~\ref{fig:t9} kiểm chứng điều này bằng số: với nút Chebyshev, $\norm{q_{n+1}}$ đo được trùng với $2^{-n}$ ở mọi số nút từ 2 đến 40, còn với nút cách đều thì luôn lớn hơn và khoảng cách giữa hai đường tăng dần khi thêm nút.
 
 Phụ lục A ở cuối báo cáo giải thích lại các bước trên, bắt đầu từ ví dụ ba nút tính được bằng tay.
