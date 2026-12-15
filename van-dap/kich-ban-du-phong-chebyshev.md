@@ -20,7 +20,7 @@ Nếu thầy hỏi công thức nút: mở dự phòng 2e. Hỏi trên đoạn [
 
 Nếu thầy hỏi "chứng minh đi": dự phòng 2b (2 nút), rồi 2g (tổng quát). Hỏi số liệu: 2i.
 
----
+* * *
 
 ## Trang 14 · Mục lục dự phòng
 
