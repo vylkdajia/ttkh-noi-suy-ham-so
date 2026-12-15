@@ -227,11 +227,11 @@ E.append(('T6','Khi giả thiết bị vi phạm: |x|','|x| không có đạo h�
   fig('T6_abs.png','Nội suy |x|.'),'#kết-quả-với-hàm-thử','t6'))
 E.append(('T7','Sai số theo vị trí: spline tự nhiên và kẹp','21 nút, cos(2πx): ở giữa đoạn hai spline sai như nhau (2,6·10⁻⁵), sát hai đầu spline tự nhiên sai 4,9·10⁻³, gấp khoảng 190 lần, vì điều kiện s″ = 0 ở biên là sai.',
   fig('T7_spline_vi_tri.png','Sai số theo x.'),'#sai-số-của-nội-suy-từng-khúc','t7'))
-E.append(('T9','Thừa số q<sub>n+1</sub>(x): vì sao chọn nút Chebyshev','q<sub>n+1</sub>(x) = ∏(x − x<sub>i</sub>) chỉ phụ thuộc vị trí nút. 13 nút cách đều: |q| sát biên gấp 305 lần ở giữa. Nút Chebyshev: mọi đỉnh bằng đúng 2<sup>−n</sup>, nhỏ nhất có thể (ĐL 5.9).',
-  fig('T9_q_n1.png','Trái: q₁₃(x) với nút cách đều và Chebyshev. Phải: max|q| theo số nút.'),'#sec:runge','t9'))
 t8=rcsv('T8'); t8s=[t8[0]]+[r for r in t8[1:] if r[0] in ('10','39','100','251','399','1003','2522','4000')]
 E.append(('T8','Thời gian chạy: kiểm chứng độ phức tạp','Dựng hàm nội suy rồi tính tại m = 1000 điểm, mỗi cấu hình chạy 3 lần lấy thời gian nhỏ nhất (giây). Độ dốc log–log: Lagrange trực tiếp 2,0 (khớp O(mn²)); barycentric với trọng số Chebyshev khoảng 1 (khớp O(mn)).',
   fig('T8_thoi_gian.png','Thời gian theo số nút (log–log).')+tbl(t8s,['n','Lagrange trực tiếp','Barycentric O(n²)','Bary. Chebyshev O(n)','Spline (SciPy)','Tuyến tính (NumPy)'],'Ô trống: bỏ qua vì quá chậm.'),'#sec:t8','t8'))
+E.append(('T9','Thừa số q<sub>n+1</sub>(x): vì sao chọn nút Chebyshev','q<sub>n+1</sub>(x) = ∏(x − x<sub>i</sub>) chỉ phụ thuộc vị trí nút. 13 nút cách đều: |q| sát biên gấp 305 lần ở giữa. Nút Chebyshev: mọi đỉnh bằng đúng 2<sup>−n</sup>, nhỏ nhất có thể (ĐL 5.9).',
+  fig('T9_q_n1.png','Trái: q₁₃(x) với nút cách đều và Chebyshev. Phải: max|q| theo số nút.'),'#sec:runge','t9'))
 E.append(('T10a','Dữ liệu thật: mật độ không khí trong tầng đối lưu','0–11 km, ρ là hàm trơn: dữ liệu thật cho đúng các bậc lý thuyết dự đoán. Chebyshev chạm 10⁻¹⁵ chỉ với khoảng 12 nút.',
   fig('T10a_tang_doi_luu.png','Sai số tương đối lớn nhất của ρ theo số nút.')+tbl(rcsv('T10a'),['Phương pháp','Bậc đo được']),'#kết-quả-với-dữ-liệu-khí-quyển-chuẩn','t10a'))
 E.append(('T10b','Dữ liệu thật: bảng tra 0–80 km','Nhiệt độ bị gãy ở mép các tầng nên spline trên cả dải không hơn tuyến tính (bậc 1). Spline riêng từng tầng giảm sai số khoảng 5000 lần và lấy lại bậc 4.',
